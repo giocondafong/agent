@@ -1,0 +1,172 @@
+import { useEffect, useRef, useState } from 'react';
+import { Check, Plus, Trash2, X } from 'lucide-react';
+
+export function PageHeader({ eyebrow, title, intro, children }) {
+  return (
+    <header className="page-header">
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h1 className="display">{title}</h1>
+      {intro && <p className="lede">{intro}</p>}
+      {children}
+    </header>
+  );
+}
+
+export function Section({ title, kicker, actions, children, className = '' }) {
+  return (
+    <section className={`section ${className}`}>
+      {(title || actions) && (
+        <div className="section-head">
+          <div>
+            {kicker && <p className="kicker">{kicker}</p>}
+            {title && <h2 className="section-title">{title}</h2>}
+          </div>
+          {actions && <div className="section-actions">{actions}</div>}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/** Auto-growing textarea that saves on every change. */
+export function Field({ label, value, onChange, placeholder, rows = 2, serif = false, hint }) {
+  const ref = useRef();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 2 + 'px';
+  }, [value]);
+  return (
+    <label className="field">
+      {label && <span className="field-label">{label}</span>}
+      <textarea
+        ref={ref}
+        rows={rows}
+        className={serif ? 'serif-input' : ''}
+        value={value || ''}
+        placeholder={placeholder || 'Write freely…'}
+        onChange={e => onChange(e.target.value)}
+      />
+      {hint && <span className="field-hint">{hint}</span>}
+    </label>
+  );
+}
+
+export function TextInput({ value, onChange, placeholder, className = '', ...rest }) {
+  return <input className={`text-input ${className}`} value={value ?? ''} placeholder={placeholder} onChange={e => onChange(e.target.value)} {...rest} />;
+}
+
+export function NumberInput({ value, onChange, prefix, ...rest }) {
+  return (
+    <span className="number-input">
+      {prefix && <span className="prefix">{prefix}</span>}
+      <input
+        type="number"
+        inputMode="decimal"
+        min="0"
+        step="any"
+        value={value === 0 || value ? value : ''}
+        placeholder="0"
+        onChange={e => onChange(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)))}
+        {...rest}
+      />
+    </span>
+  );
+}
+
+/** Add form: an input plus a button; Enter submits. */
+export function AddRow({ placeholder, onAdd, children, label = 'Add' }) {
+  const [text, setText] = useState('');
+  const submit = e => {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t) return;
+    onAdd(t);
+    setText('');
+  };
+  return (
+    <form className="add-row" onSubmit={submit}>
+      <input className="text-input" value={text} placeholder={placeholder} onChange={e => setText(e.target.value)} aria-label={placeholder} />
+      {children}
+      <button className="btn ghost" type="submit" aria-label={label}><Plus size={16} strokeWidth={1.6} /> <span className="hide-sm">{label}</span></button>
+    </form>
+  );
+}
+
+/** A simple checkable list of { id, text, done } with inline editing. */
+export function CheckList({ items, onChange, placeholder, empty, checkable = true }) {
+  const set = (id, patch) => onChange(items.map(i => (i.id === id ? { ...i, ...patch } : i)));
+  return (
+    <div className="checklist">
+      {items.length === 0 && empty && <p className="empty-line">{empty}</p>}
+      <ul>
+        {items.map(i => (
+          <li key={i.id} className={i.done ? 'done' : ''}>
+            {checkable && (
+              <button className={`check ${i.done ? 'on' : ''}`} onClick={() => set(i.id, { done: !i.done })} aria-label={i.done ? 'Mark as not done' : 'Mark as done'}>
+                {i.done && <Check size={12} strokeWidth={2} />}
+              </button>
+            )}
+            <input className="inline-input" value={i.text} onChange={e => set(i.id, { text: e.target.value })} aria-label="Edit item" />
+            <button className="icon-btn subtle" onClick={() => onChange(items.filter(x => x.id !== i.id))} aria-label="Remove">
+              <X size={14} strokeWidth={1.6} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <AddRow placeholder={placeholder} onAdd={text => onChange([...items, { id: Math.random().toString(36).slice(2, 10), text, done: false }])} />
+    </div>
+  );
+}
+
+export function Empty({ icon: Icon, title, children }) {
+  return (
+    <div className="empty">
+      {Icon && <Icon size={22} strokeWidth={1.2} />}
+      <p className="empty-title">{title}</p>
+      {children && <p className="empty-body">{children}</p>}
+    </div>
+  );
+}
+
+export function Scale({ value, onChange, label, max = 10 }) {
+  return (
+    <div className="scale" role="radiogroup" aria-label={label}>
+      {Array.from({ length: max }, (_, i) => i + 1).map(n => (
+        <button key={n} role="radio" aria-checked={value === n} className={`scale-dot ${value >= n ? 'filled' : ''} ${value === n ? 'current' : ''}`} onClick={() => onChange(value === n ? null : n)}>
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Progress({ value, tone = 'sage' }) {
+  const pct = Math.max(0, Math.min(1, value || 0)) * 100;
+  return <div className={`progress ${tone}`}><span style={{ width: pct + '%' }} /></div>;
+}
+
+export function DeleteButton({ onClick, label = 'Delete' }) {
+  return (
+    <button className="icon-btn subtle" onClick={onClick} aria-label={label} title={label}>
+      <Trash2 size={14} strokeWidth={1.5} />
+    </button>
+  );
+}
+
+export function Tabs({ value, onChange, options }) {
+  return (
+    <div className="tabs" role="tablist">
+      {options.map(o => (
+        <button key={o.id} role="tab" aria-selected={value === o.id} className={value === o.id ? 'active' : ''} onClick={() => onChange(o.id)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export const fmtMoney = (n, cur = '$') =>
+  `${cur}${(Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
