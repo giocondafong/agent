@@ -123,7 +123,7 @@ export default function App() {
       <main className="main" ref={mainRef} key={route}>
         <Current go={go} />
         <footer className="foot">
-          <p>¿Estoy construyendo una vida que disfruto de verdad?</p>
+          <p>{state.profile.question}</p>
         </footer>
       </main>
     </div>

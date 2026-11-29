@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Moon } from 'lucide-react';
 import { SPIRIT_PROMPTS } from '../data.js';
 import { dayKey, dayLabel, uid, useStore } from '../store.jsx';
-import { DeleteButton, Empty, Field, PageHeader, Section, Tabs } from '../components/ui.jsx';
+import { DeleteButton, Empty, Field, PageHeader, Section, Tabs, Tag } from '../components/ui.jsx';
 
 const TYPES = [
   { id: 'prayer', label: 'Oración' },
@@ -92,6 +92,7 @@ function Journal() {
                 <div className="entry-head">
                   <span className="entry-date">{dayLabel(e.date, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}</span>
                   <span className="pill">{TYPES.find(t => t.id === e.type)?.label}</span>
+                  <Tag kind={e.tag} onAccept={() => update(s => { delete s.spirit.entries.find(x => x.id === e.id).tag; })} />
                   <span className="spacer" />
                   <DeleteButton onClick={() => confirm('¿Eliminar esta entrada?') && update(s => { s.spirit.entries = s.spirit.entries.filter(x => x.id !== e.id); })} />
                 </div>
@@ -129,7 +130,7 @@ function Quotes() {
           {state.spirit.quotes.map(q => (
             <figure key={q.id}>
               <blockquote>{q.text}</blockquote>
-              <figcaption>{q.source && <>— {q.source}</>}<DeleteButton onClick={() => update(s => { s.spirit.quotes = s.spirit.quotes.filter(x => x.id !== q.id); })} /></figcaption>
+              <figcaption><span>{q.source && <>— {q.source} </>}<Tag kind={q.tag} onAccept={() => update(s => { delete s.spirit.quotes.find(x => x.id === q.id).tag; })} /></span><DeleteButton onClick={() => update(s => { s.spirit.quotes = s.spirit.quotes.filter(x => x.id !== q.id); })} /></figcaption>
             </figure>
           ))}
         </div>

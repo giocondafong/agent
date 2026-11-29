@@ -29,6 +29,26 @@ export function Section({ title, kicker, actions, children, className = '' }) {
   );
 }
 
+/**
+ * Content written as an interpretation starts with "Sugerencia:"; content that is
+ * genuinely missing starts with "Pregunta:". Both get a visible label.
+ */
+export const SUGGEST_PREFIX = 'Sugerencia:';
+export const QUESTION_PREFIX = 'Pregunta:';
+export const textKind = v => (typeof v !== 'string' ? null : v.trimStart().startsWith(SUGGEST_PREFIX) ? 'suggested' : v.trimStart().startsWith(QUESTION_PREFIX) ? 'question' : null);
+
+/** Small label for suggested / open-question content. Clicking it makes the content yours. */
+export function Tag({ kind, onAccept }) {
+  if (!kind) return null;
+  const label = kind === 'suggested' ? 'Sugerencia' : 'Pregunta abierta';
+  const title = kind === 'suggested'
+    ? 'Interpretación, no un hecho. Pulsa si ya la sientes tuya.'
+    : 'Falta información: respóndela cuando quieras. Pulsa para quitar la etiqueta.';
+  return onAccept
+    ? <button type="button" className={`tag ${kind}`} onClick={onAccept} title={title}>{label}</button>
+    : <span className={`tag ${kind}`} title={title}>{label}</span>;
+}
+
 /** Auto-growing textarea that saves on every change. */
 export function Field({ label, value, onChange, placeholder, rows = 2, serif = false, hint }) {
   const ref = useRef();
@@ -40,7 +60,11 @@ export function Field({ label, value, onChange, placeholder, rows = 2, serif = f
   }, [value]);
   return (
     <label className="field">
-      {label && <span className="field-label">{label}</span>}
+      {(label || textKind(value)) && (
+        <span className="field-label">{label}{' '}
+          <Tag kind={textKind(value)} onAccept={() => onChange(value.trimStart().replace(/^(Sugerencia|Pregunta):\s*/, ''))} />
+        </span>
+      )}
       <textarea
         ref={ref}
         rows={rows}
@@ -52,6 +76,23 @@ export function Field({ label, value, onChange, placeholder, rows = 2, serif = f
       {hint && <span className="field-hint">{hint}</span>}
     </label>
   );
+}
+
+/** Inline textarea that grows with its content (for text that may wrap). */
+export function AutoText({ value, onChange, className = '', ...rest }) {
+  const ref = useRef();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }, [value]);
+  useEffect(() => {
+    const on = () => { const el = ref.current; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } };
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return <textarea ref={ref} rows={1} className={`auto-text ${className}`} value={value || ''} onChange={e => onChange(e.target.value.replace(/\n/g, ' '))} {...rest} />;
 }
 
 export function TextInput({ value, onChange, placeholder, className = '', ...rest }) {
@@ -103,13 +144,16 @@ export function CheckList({ items, onChange, placeholder, empty, checkable = tru
       {items.length === 0 && empty && <p className="empty-line">{empty}</p>}
       <ul>
         {items.map(i => (
-          <li key={i.id} className={i.done ? 'done' : ''}>
+          <li key={i.id} className={`${i.done ? 'done' : ''} ${i.tag ? 'tagged' : ''}`}>
             {checkable && (
               <button className={`check ${i.done ? 'on' : ''}`} onClick={() => set(i.id, { done: !i.done })} aria-label={i.done ? 'Marcar como pendiente' : 'Marcar como hecho'}>
                 {i.done && <Check size={12} strokeWidth={2} />}
               </button>
             )}
-            <input className="inline-input" value={i.text} onChange={e => set(i.id, { text: e.target.value })} aria-label="Editar" />
+            <span className="check-text">
+              <AutoText value={i.text} onChange={v => set(i.id, { text: v })} aria-label="Editar" />
+              <Tag kind={i.tag} onAccept={() => set(i.id, { tag: undefined })} />
+            </span>
             <button className="icon-btn subtle" onClick={() => onChange(items.filter(x => x.id !== i.id))} aria-label="Quitar">
               <X size={14} strokeWidth={1.6} />
             </button>

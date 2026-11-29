@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MOODS, REFLECTION_QUESTIONS, HABITS, DIMENSIONS } from '../data.js';
-import { evaluationMonths, lifeScore, monthKey, monthLabel, shiftMonth, useStore } from '../store.jsx';
-import { Field, PageHeader, Scale, Section } from '../components/ui.jsx';
+import { evaluationMonths, lifeScore, monthKey, monthLabel, shiftMonth, uid, useStore } from '../store.jsx';
+import { AddRow, DeleteButton, Field, PageHeader, Scale, Section, Tag } from '../components/ui.jsx';
 
 export default function Reflection() {
   const { state, update } = useStore();
@@ -21,7 +21,7 @@ export default function Reflection() {
 
       <Summary month={month} />
 
-      <Section kicker="La métrica que importa" title="¿Estoy construyendo una vida que disfruto de verdad?">
+      <Section kicker="La pregunta que me guía" title={state.profile.question}>
         <Scale value={r.enjoy} onChange={v => set(x => { x.enjoy = v; })} label="Cuánto estoy disfrutando mi vida" />
       </Section>
 
@@ -40,6 +40,23 @@ export default function Reflection() {
             <Field key={q.id} label={q.q} value={r.answers[q.id]} onChange={v => set(x => { x.answers[q.id] = v; })} rows={3} serif />
           ))}
         </div>
+      </Section>
+
+      <Section kicker="Solo para mí" title="Mis preguntas personales">
+        {state.reflectionQuestions.length === 0 && <p className="empty-line">Añade las preguntas que de verdad te ayudan a ver tu mes con claridad.</p>}
+        <div className="grid-2">
+          {state.reflectionQuestions.map((q, i) => (
+            <div key={q.id} className="custom-q">
+              <div className="custom-q-head">
+                <input className="inline-input field-label" value={q.q} onChange={e => update(s => { s.reflectionQuestions[i].q = e.target.value; })} aria-label="Pregunta" />
+                <Tag kind={q.tag} onAccept={() => update(s => { delete s.reflectionQuestions[i].tag; })} />
+                <DeleteButton onClick={() => update(s => { s.reflectionQuestions.splice(i, 1); })} />
+              </div>
+              <Field value={r.answers[q.id]} onChange={v => set(x => { x.answers[q.id] = v; })} rows={3} serif />
+            </div>
+          ))}
+        </div>
+        <AddRow placeholder="Añade una pregunta propia" onAdd={q => update(s => { s.reflectionQuestions.push({ id: uid(), q }); })} />
       </Section>
 
       {saved.length > 0 && (

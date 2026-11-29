@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { FLOW_CATS, FLOW_QUESTIONS } from '../data.js';
 import { dayKey, dayLabel, uid, useStore } from '../store.jsx';
-import { AddRow, CheckList, DeleteButton, Empty, Field, PageHeader, Section, Tabs } from '../components/ui.jsx';
+import { AddRow, CheckList, DeleteButton, Empty, Field, PageHeader, Section, Tabs, Tag } from '../components/ui.jsx';
 
 export default function Flow() {
   const { state, update } = useStore();
@@ -39,6 +39,7 @@ export default function Flow() {
               <li key={a.id}>
                 <span className="pill">{a.cat}</span>
                 <input className="inline-input" value={a.text} onChange={e => update(s => { s.flow.activities.find(x => x.id === a.id).text = e.target.value; })} aria-label="Editar actividad" />
+                <Tag kind={a.tag} onAccept={() => update(s => { delete s.flow.activities.find(x => x.id === a.id).tag; })} />
                 <span className="last-done">
                   {a.last ? <>{daysSince(a.last) === 0 ? 'hoy' : `hace ${daysSince(a.last)} ${daysSince(a.last) === 1 ? 'día' : 'días'}`}</> : <span className="muted">sin registrar</span>}
                 </span>

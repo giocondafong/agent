@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Flower2, GripVertical } from 'lucide-react';
 import { IKIGAI_CATS } from '../data.js';
 import { uid, useStore } from '../store.jsx';
-import { AddRow, DeleteButton, Empty, Field, PageHeader, Section } from '../components/ui.jsx';
+import { AddRow, AutoText, DeleteButton, Empty, Field, PageHeader, Section, Tag } from '../components/ui.jsx';
 
 const REGIONS = [
   { id: 'passion', label: 'Pasión', cats: ['love', 'good'] },
@@ -73,6 +73,7 @@ export default function Ikigai() {
               onAdd={add}
               onToggle={toggle}
               onEdit={(id, text) => update(s => { s.ikigai.items.find(i => i.id === id).text = text; })}
+              onAccept={id => update(s => { delete s.ikigai.items.find(i => i.id === id).tag; })}
               onDelete={id => update(s => { s.ikigai.items = s.ikigai.items.filter(i => i.id !== id); })}
               onDragStart={(id) => setDragId({ id, from: cat.id })}
               onDragOver={e => { if (dragId) { e.preventDefault(); setOverCat(cat.id); } }}
@@ -94,7 +95,7 @@ export default function Ikigai() {
   );
 }
 
-function IkigaiColumn({ cat, items, dim, over, onAdd, onToggle, onEdit, onDelete, onDragStart, onDragOver, onDragLeave, onDrop, onDragEnd }) {
+function IkigaiColumn({ cat, items, dim, over, onAdd, onToggle, onEdit, onAccept, onDelete, onDragStart, onDragOver, onDragLeave, onDrop, onDragEnd }) {
   const [prompt, setPrompt] = useState(cat.prompts[0]);
   return (
     <section className={`ik-col ${dim ? 'dim' : ''} ${over ? 'over' : ''}`} style={{ '--c': cat.color }} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
@@ -109,8 +110,9 @@ function IkigaiColumn({ cat, items, dim, over, onAdd, onToggle, onEdit, onDelete
           <li key={i.id} draggable onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', i.id); onDragStart(i.id); }} onDragEnd={onDragEnd}>
             <GripVertical size={14} className="grip" aria-hidden="true" />
             <div className="ik-item-body">
-              <input className="inline-input" value={i.text} onChange={e => onEdit(i.id, e.target.value)} aria-label="Editar idea" />
+              <AutoText className="ik-text" value={i.text} onChange={v => onEdit(i.id, v)} aria-label="Editar idea" />
               <div className="ik-tags" aria-label="Círculos a los que pertenece esta idea">
+                <Tag kind={i.tag} onAccept={() => onAccept(i.id)} />
                 {IKIGAI_CATS.map(c => (
                   <button key={c.id} className={i.cats.includes(c.id) ? 'on' : ''} style={{ '--c': c.color }} onClick={() => onToggle(i.id, c.id)} title={`${i.cats.includes(c.id) ? 'Quitar de' : 'Añadir también a'} «${c.label}»`}>
                     {c.short}
@@ -173,25 +175,24 @@ function Synthesis({ items }) {
   const top = id => {
     const pick = [...by(id)].filter(i => !used.has(i.id)).sort((a, b) => b.cats.length - a.cats.length).slice(0, 2);
     pick.forEach(i => used.add(i.id));
-    return pick.map(i => lower(i.text));
+    return pick.map(i => i.text);
   };
   const good = top('good'), need = top('need'), love = top('love'), paid = top('paid');
+  const lines = [
+    ['Lo que amas', love], ['Lo que se te da bien', good], ['Lo que el mundo necesita', need], ['Por lo que te pueden pagar', paid],
+  ];
   const central = [...items].filter(i => i.cats.length >= 2).sort((a, b) => b.cats.length - a.cats.length).slice(0, 3);
   const thinnest = [...IKIGAI_CATS].sort((a, b) => by(a.id).length - by(b.id).length)[0];
-
-  const parts = [];
-  if (good.length && need.length) parts.push(`usar ${list(good)} para responder a ${list(need)}`);
-  else if (good.length) parts.push(`usar ${list(good)}`);
-  else if (need.length) parts.push(`contribuir a ${list(need)}`);
-  if (love.length) parts.push(`a través de lo que te hace sentir con vida: ${list(love)}`);
-  if (paid.length) parts.push(`de una forma que también te sostenga, quizá a través de ${list(paid)}`);
 
   return (
     <Section kicker="La síntesis de mi ikigai" title="Una hipótesis en evolución" className="synthesis">
       <p className="hypothesis-tag">Hipótesis · no es una respuesta final</p>
-      <p className="synthesis-text">
-        Ahora mismo, tu ikigai podría estar en {parts.length ? parts.join(', ') : 'las ideas que estás reuniendo'}.
-      </p>
+      <p className="synthesis-text">Ahora mismo, tu ikigai podría estar donde se encuentran:</p>
+      <dl className="synthesis-lines">
+        {lines.map(([label, vals]) => (
+          <div key={label}><dt>{label}</dt><dd>{vals.length ? vals.join(' · ') : <em className="muted">todavía por descubrir</em>}</dd></div>
+        ))}
+      </dl>
       {central.length > 0 && (
         <p className="synthesis-sub">Las ideas más cercanas a tu centro son <strong>{list(central.map(i => i.text))}</strong>: aparecen en más de un círculo. Préstales atención.</p>
       )}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { HABITS } from '../data.js';
 import { dayKey, dayLabel, parseDay, useStore, weekDays } from '../store.jsx';
-import { PageHeader, Section } from '../components/ui.jsx';
+import { PageHeader, Section, Tag, textKind } from '../components/ui.jsx';
 
 export default function Habits() {
   const { state, update } = useStore();
@@ -50,7 +50,7 @@ export default function Habits() {
                   <textarea className="serif-input habit-note" autoFocus rows={2} value={note} placeholder="¿Cómo se ve esta práctica en mi vida?"
                     onChange={e => update(s => { s.habits.notes[h.id] = e.target.value; })} onBlur={() => setOpenNote(null)} aria-label={`Nota personal sobre ${h.title}`} />
                 ) : (
-                  <button className="note-btn" onClick={() => setOpenNote(h.id)}>{note ? <em>{note}</em> : '+ Añadir una nota personal'}</button>
+                  <button className="note-btn" onClick={() => setOpenNote(h.id)}>{note ? <><Tag kind={textKind(note)} /> <em>{note.replace(/^(Sugerencia|Pregunta):\s*/, '')}</em></> : '+ Añadir una nota personal'}</button>
                 )}
               </div>
             </li>

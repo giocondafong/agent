@@ -3,7 +3,7 @@ import { ArrowRight, Feather } from 'lucide-react';
 import { MOODS, REFLECTIONS, SEASONS, HABITS } from '../data.js';
 import { currentScores, dayKey, dayLabel, fmtDate, lifeScore, monthKey, monthLabel, uid, useStore, weekDays, wheelInsights } from '../store.jsx';
 import { LifeWheel } from '../components/charts.jsx';
-import { DeleteButton, Section } from '../components/ui.jsx';
+import { AutoText, DeleteButton, Section } from '../components/ui.jsx';
 
 function dayOfYear(d = new Date()) {
   return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
@@ -17,6 +17,9 @@ export default function Dashboard({ go }) {
   const score = lifeScore(scores);
   const ins = wheelInsights(state);
   const reflection = REFLECTIONS[dayOfYear() % REFLECTIONS.length];
+  // On alternate days, show one of her own strength balances instead of a general reflection.
+  const balances = state.vision.strengths.map(x => (x.balance || '').replace(/^(Sugerencia|Pregunta):\s*/, '')).filter(Boolean);
+  const reminder = balances.length && dayOfYear() % 2 === 0 ? balances[Math.floor(dayOfYear() / 2) % balances.length] : null;
   const todays = state.checkins.find(c => c.date === today);
   const enjoy = Object.entries(state.reflections).sort(([a], [b]) => b.localeCompare(a)).find(([, r]) => typeof r.enjoy === 'number');
   const week = weekDays();
@@ -30,21 +33,24 @@ export default function Dashboard({ go }) {
         <p className="lede">Construye una vida que se sienta tan bien como se ve.</p>
       </header>
 
+      {state.profile.philosophy && (
+        <p className="philosophy"><span className="kicker">Mi filosofía</span>{state.profile.philosophy}</p>
+      )}
+
       <div className="dash-strip">
         <div className="strip-item">
           <span className="kicker">Etapa de vida</span>
-          <input
+          <AutoText
             className="season-input"
-            list="seasons"
             value={state.profile.season}
-            onChange={e => update(s => { s.profile.season = e.target.value; })}
+            placeholder={SEASONS[0]}
+            onChange={v => update(s => { s.profile.season = v; })}
             aria-label="Etapa de vida actual"
           />
-          <datalist id="seasons">{SEASONS.map(s => <option key={s} value={s} />)}</datalist>
         </div>
         <div className="strip-item wide">
-          <span className="kicker">Reflexión del día</span>
-          <p className="reflection"><Feather size={14} strokeWidth={1.3} /> {reflection}</p>
+          <span className="kicker">{reminder ? 'Un recordatorio para ti' : 'Reflexión del día'}</span>
+          <p className="reflection"><Feather size={14} strokeWidth={1.3} /> {reminder || reflection}</p>
         </div>
       </div>
 
@@ -84,7 +90,7 @@ export default function Dashboard({ go }) {
             {state.profile.needMost && <p className="muted small">Lo que más necesito ahora: <em>{state.profile.needMost}</em></p>}
           </Section>
 
-          <Section kicker="La métrica que importa" title="¿Estoy construyendo una vida que disfruto de verdad?" className="enjoy">
+          <Section kicker="La pregunta que me guía" title={state.profile.question} className="enjoy">
             {enjoy ? (
               <p className="enjoy-score"><span>{enjoy[1].enjoy}</span>/10 <small>en {monthLabel(enjoy[0], { month: 'long' }).toLowerCase()}</small></p>
             ) : (

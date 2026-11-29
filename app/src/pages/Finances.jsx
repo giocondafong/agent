@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { monthKey, monthLabel, shiftMonth, uid, useStore } from '../store.jsx';
 import { PairBars, Ring } from '../components/charts.jsx';
-import { AddRow, DeleteButton, Empty, NumberInput, PageHeader, Progress, Section, fmtMoney } from '../components/ui.jsx';
+import { AddRow, DeleteButton, Empty, NumberInput, PageHeader, Progress, Section, Tag, fmtMoney } from '../components/ui.jsx';
 
 export default function Finances() {
   const { state, update } = useStore();
@@ -94,6 +94,7 @@ export default function Finances() {
                 <li key={g.id}>
                   <div className="fin-goal-head">
                     <input className="inline-input strong" value={g.name} onChange={e => set(x => { x.name = e.target.value; })} aria-label="Nombre de la meta" />
+                    <Tag kind={g.tag} onAccept={() => set(x => { delete x.tag; })} />
                     <span className="muted">{g.target ? Math.round(p * 100) + '%' : ''}</span>
                     <DeleteButton onClick={() => update(s => { s.finances.goals = s.finances.goals.filter(x => x.id !== g.id); })} />
                   </div>
