@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Flower2, GripVertical } from 'lucide-react';
 import { IKIGAI_CATS } from '../data.js';
 import { uid, useStore } from '../store.jsx';
-import { AddRow, AutoText, DeleteButton, Empty, Field, PageHeader, Section, Tag } from '../components/ui.jsx';
+import { AddRow, AutoText, DeleteButton, Empty, Field, Section, Tag } from '../components/ui.jsx';
 
 const REGIONS = [
   { id: 'passion', label: 'Pasión', cats: ['love', 'good'] },
@@ -38,7 +38,6 @@ export default function Ikigai() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Mi ikigai" title="Una razón de ser" intro="Cuatro círculos que se cruzan con suavidad. Añade ideas a cada uno y marca las que pertenecen a más de un círculo: en los cruces es donde tu ikigai empieza a revelarse." />
 
       <div className="ikigai-top">
         <Venn items={items} focus={focus} setFocus={setFocus} />

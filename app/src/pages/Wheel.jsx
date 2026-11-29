@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { History } from 'lucide-react';
-import { DIMENSIONS } from '../data.js';
-import { evaluationMonths, lifeScore, monthKey, monthLabel, useStore, wheelInsights } from '../store.jsx';
+import { DIMENSIONS, DIM_FIELDS } from '../data.js';
+import { evaluationMonths, isNum, lifeScore, monthKey, monthLabel, useStore, wheelInsights } from '../store.jsx';
 import { LifeWheel, LineChart, RadarChart } from '../components/charts.jsx';
-import { Empty, Field, PageHeader, Section, Tabs } from '../components/ui.jsx';
+import { Empty, Field, Section, Tabs } from '../components/ui.jsx';
 
 export default function Wheel() {
   const { state, update } = useStore();
@@ -11,44 +11,39 @@ export default function Wheel() {
   const thisMonth = monthKey();
   const [month, setMonth] = useState(months.includes(thisMonth) ? thisMonth : months[months.length - 1] || thisMonth);
   const [view, setView] = useState('radar');
+  const [measure, setMeasure] = useState('scores'); // scores = satisfaction, importance
   const [compareTo, setCompareTo] = useState('');
   const [selected, setSelected] = useState('health');
 
   const evaluation = state.wheel.evaluations[month];
-  const scores = evaluation?.scores || {};
-  const compareScores = compareTo ? state.wheel.evaluations[compareTo]?.scores : null;
+  const values = evaluation?.[measure] || {};
+  const compareValues = compareTo ? state.wheel.evaluations[compareTo]?.[measure] : measure === 'importance' ? evaluation?.scores : null;
   const ins = wheelInsights(state);
   const hasThisMonth = months.includes(thisMonth);
 
-  const setScore = (id, v) => update(s => {
+  const setValue = (id, v) => update(s => {
     const ev = s.wheel.evaluations[month] || (s.wheel.evaluations[month] = { scores: {} });
-    ev.scores[id] = v;
+    ev[measure] = ev[measure] || {};
+    ev[measure][id] = v;
     ev.savedAt = new Date().toISOString();
   });
 
   const startThisMonth = () => {
     const last = months[months.length - 1];
-    update(s => { s.wheel.evaluations[thisMonth] = { scores: { ...(last ? s.wheel.evaluations[last].scores : {}) }, savedAt: new Date().toISOString() }; });
+    update(s => {
+      const prev = last ? s.wheel.evaluations[last] : null;
+      s.wheel.evaluations[thisMonth] = { scores: { ...(prev?.scores || {}) }, importance: { ...(prev?.importance || {}) }, savedAt: new Date().toISOString() };
+    });
     setMonth(thisMonth);
   };
 
-  const removeMonth = m => {
-    if (!confirm(`¿Eliminar la evaluación de ${monthLabel(m).toLowerCase()}?`)) return;
-    update(s => { delete s.wheel.evaluations[m]; });
-    const rest = months.filter(x => x !== m);
-    setMonth(rest[rest.length - 1] || thisMonth);
-    if (compareTo === m) setCompareTo('');
-  };
-
   const dim = DIMENSIONS.find(d => d.id === selected);
-  const dimData = state.wheel.dims[selected];
-  const setDim = (key, v) => update(s => { s.wheel.dims[selected][key] = v; });
-  const sel = scores[selected];
+  const dimData = state.wheel.dims[selected] || {};
+  const sel = evaluation?.scores?.[selected];
+  const selImp = evaluation?.importance?.[selected];
 
   return (
-    <div className="page">
-      <PageHeader eyebrow="Mi rueda de la vida" title="Diez áreas, una vida" intro="Una fotografía, no una nota. Cada puntuación solo muestra hacia dónde fluye tu energía y hacia dónde le gustaría ir. Arrastra un punto del gráfico o usa los deslizadores para ajustarla." />
-
+    <>
       <div className="toolbar">
         <label className="select-wrap">
           <span className="kicker">Evaluación</span>
@@ -64,73 +59,92 @@ export default function Wheel() {
             {months.filter(m => m !== month).map(m => <option key={m} value={m}>{monthLabel(m)}</option>)}
           </select>
         </label>
+        <Tabs value={measure} onChange={setMeasure} options={[{ id: 'scores', label: 'Satisfacción' }, { id: 'importance', label: 'Importancia' }]} />
         <Tabs value={view} onChange={setView} options={[{ id: 'radar', label: 'Radar' }, { id: 'wheel', label: 'Rueda' }]} />
         <span className="spacer" />
         {!hasThisMonth && <button className="btn primary" onClick={startThisMonth}>Empezar la evaluación de {monthLabel(thisMonth, { month: 'long' }).toLowerCase()}</button>}
-        {evaluation && months.length > 1 && <button className="text-btn" onClick={() => removeMonth(month)}>Eliminar esta evaluación</button>}
       </div>
+      {measure === 'importance' && (
+        <p className="muted small mode-note">¿Cuánto importa cada área para ti <em>en esta etapa</em>? Una puntuación baja en un área poco prioritaria ahora no necesita acción. La línea discontinua muestra tu satisfacción.</p>
+      )}
 
-      <div className="wheel-layout">
-        <div className="chart-panel">
-          {view === 'radar'
-            ? <RadarChart scores={scores} compare={compareScores} onChange={evaluation ? setScore : null} selected={selected} onSelect={setSelected} />
-            : <LifeWheel scores={scores} selected={selected} onSelect={setSelected} size={420} />}
-          <div className="legend">
-            <span><i className="sw sage" /> {monthLabel(month)} · Puntuación {lifeScore(scores)?.toFixed(1) ?? '—'}</span>
-            {compareScores && <span><i className="sw clay dashed" /> {monthLabel(compareTo)} · {lifeScore(compareScores)?.toFixed(1) ?? '—'}</span>}
+      {!evaluation && months.length === 0 ? (
+        <Empty title="Tu primera evaluación">Pulsa «Empezar la evaluación» y puntúa cada área del 1 al 10. No es una nota: es una fotografía de hoy.</Empty>
+      ) : (
+        <div className="wheel-layout">
+          <div className="chart-panel">
+            {view === 'radar'
+              ? <RadarChart scores={values} compare={compareValues} onChange={evaluation ? setValue : null} selected={selected} onSelect={setSelected} />
+              : <LifeWheel scores={values} selected={selected} onSelect={setSelected} size={420} />}
+            <div className="legend">
+              <span><i className="sw sage" /> {measure === 'scores' ? 'Satisfacción' : 'Importancia'} · {monthLabel(month)}{measure === 'scores' && ` · ${lifeScore(values)?.toFixed(1) ?? '—'}`}</span>
+              {compareValues && <span><i className="sw clay dashed" /> {compareTo ? monthLabel(compareTo) : 'Satisfacción'}</span>}
+            </div>
           </div>
-          {view === 'wheel' && <p className="muted small center">Toca una porción para abrir esa área.</p>}
-        </div>
 
-        <div className="dim-list">
-          {DIMENSIONS.map(d => {
-            const v = scores[d.id];
-            const rated = typeof v === 'number';
-            const c = compareScores?.[d.id];
-            const delta = rated && typeof c === 'number' ? v - c : null;
-            return (
-              <div key={d.id} className={`dim-row ${selected === d.id ? 'selected' : ''}`} onClick={() => setSelected(d.id)}>
-                <div className="dim-top">
-                  <span className="dim-name">{d.name}</span>
-                  {delta !== null && delta !== 0 && <span className={`delta ${delta > 0 ? 'up' : 'down'}`}>{delta > 0 ? '+' : ''}{delta.toFixed(1)}</span>}
-                  <span className="dim-score">{rated ? v : '—'}</span>
+          <div className="dim-list">
+            {DIMENSIONS.map(d => {
+              const v = values[d.id];
+              const rated = isNum(v);
+              const c = compareValues?.[d.id];
+              const delta = rated && isNum(c) && compareTo ? v - c : null;
+              return (
+                <div key={d.id} className={`dim-row ${selected === d.id ? 'selected' : ''}`} onClick={() => setSelected(d.id)}>
+                  <div className="dim-top">
+                    <span className="dim-name">{d.name}</span>
+                    {delta !== null && delta !== 0 && <span className={`delta ${delta > 0 ? 'up' : 'down'}`}>{delta > 0 ? '+' : ''}{delta.toFixed(1)}</span>}
+                    <span className="dim-score">{rated ? v : '—'}</span>
+                  </div>
+                  {rated ? (
+                    <input type="range" min="1" max="10" step="0.5" value={v} disabled={!evaluation} onChange={e => setValue(d.id, Number(e.target.value))} aria-label={`${d.name}`} style={{ '--p': ((v - 1) / 9) * 100 + '%' }} />
+                  ) : (
+                    <button className="text-btn" disabled={!evaluation} onClick={e => { e.stopPropagation(); setValue(d.id, 5); setSelected(d.id); }}>Sin evaluar · evalúala cuando quieras</button>
+                  )}
                 </div>
-                {rated ? (
-                  <input type="range" min="1" max="10" step="0.5" value={v} disabled={!evaluation} onChange={e => setScore(d.id, Number(e.target.value))} aria-label={`Puntuación de ${d.name}`} style={{ '--p': ((v - 1) / 9) * 100 + '%' }} />
-                ) : (
-                  <button className="text-btn" disabled={!evaluation} onClick={e => { e.stopPropagation(); setScore(d.id, 5); setSelected(d.id); }}>Sin evaluar · evalúala cuando quieras</button>
-                )}
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       <Section kicker="Área en foco" title={dim.name} className="dim-detail">
         <div className="dim-detail-top">
-          <span className="big-score">{typeof sel === 'number' ? sel : '—'}<small>/10</small></span>
-          {typeof sel === 'number' && evaluation && <button className="text-btn" onClick={() => setScore(selected, null)}>Marcar como sin evaluar</button>}
+          <span className="big-score">{isNum(sel) ? sel : '—'}<small>/10</small></span>
+          <span className="muted small">satisfacción{isNum(selImp) ? ` · importancia ${selImp}/10` : ''}</span>
+          {isNum(sel) && evaluation && <button className="text-btn" onClick={() => update(s => { s.wheel.evaluations[month].scores[selected] = null; })}>Marcar como sin evaluar</button>}
         </div>
-        <div className="grid-3">
-          <Field label="Notas sobre esta área" value={dimData.note} onChange={v => setDim('note', v)} placeholder="¿Qué es verdad aquí ahora mismo?" rows={3} />
-          <Field label="¿Cómo sería un 10/10?" value={dimData.ideal} onChange={v => setDim('ideal', v)} placeholder="Descríbelo como si ya fuera real…" rows={3} />
-          <Field label="Mi meta para esta área" value={dimData.goal} onChange={v => setDim('goal', v)} placeholder="Un paso amable y concreto…" rows={3} />
+        <div className="grid-2">
+          {DIM_FIELDS.map(f => (
+            <Field key={f.id} label={f.label} value={dimData[f.id]} onChange={v => update(s => { (s.wheel.dims[selected] = s.wheel.dims[selected] || {})[f.id] = v; })} rows={2} />
+          ))}
         </div>
+        <DimHistory id={selected} />
       </Section>
 
       {ins && (
         <Section kicker="Observaciones amables" title="Lo que me dice mi rueda">
           <dl className="insights">
-            <div><dt>Área más fuerte</dt><dd>{ins.strongest.name} <span className="muted">· {ins.cur[ins.strongest.id]}</span></dd><p>Una fuente de fuerza en la que apoyarte.</p></div>
-            <div><dt>Más margen para crecer</dt><dd>{ins.weakest.name} <span className="muted">· {ins.cur[ins.weakest.id]}</span></dd><p>No es un fracaso: simplemente es donde un poco de cuidado puede marcar la mayor diferencia.</p></div>
-            <div><dt>Mayor mejora</dt><dd>{ins.improved ? <>{ins.improved.d.name} <span className="muted">· +{ins.improved.delta.toFixed(1)}</span></> : <span className="muted">Necesita dos evaluaciones mensuales</span>}</dd><p>{ins.improved ? 'Fíjate en qué hiciste distinto aquí.' : 'Vuelve el mes que viene para ver cómo se mueven las cosas.'}</p></div>
-            <div><dt>Pide atención</dt><dd>{ins.attention.name}</dd><p>Teniendo en cuenta su puntuación y los cambios recientes. ¿Cómo sería un gesto amable hacia esta área?</p></div>
-            {ins.unrated.length > 0 && <div><dt>Sin explorar todavía</dt><dd>{ins.unrated.map(d => d.name).join(', ')}</dd><p>Evalúala cuando lo sientas. No hay prisa.</p></div>}
+            <div><dt>Áreas en plenitud</dt><dd>{ins.thriving.length ? ins.thriving.map(d => d.short).join(' · ') : ins.strongest.name}</dd><p>Fuentes de fuerza en las que apoyarte.</p></div>
+            <div><dt>Pide atención</dt><dd>{ins.attention[0].name}</dd><p>Según su puntuación{Object.keys(ins.imp).length ? ', lo que importa para ti' : ''} y los cambios recientes. No es un fracaso.</p></div>
+            <div><dt>Descuidadas</dt><dd>{ins.neglected.length ? ins.neglected.map(d => d.short).join(' · ') : <span className="muted">Ninguna</span>}</dd><p>Áreas que te importan mucho más de lo que reciben. {Object.keys(ins.imp).length ? '' : 'Puntúa la importancia para verlo.'}</p></div>
+            <div><dt>Mayor mejora</dt><dd>{ins.improved ? <>{ins.improved.d.name} <span className="muted">+{ins.improved.delta.toFixed(1)}</span></> : <span className="muted">Necesita dos meses</span>}</dd><p>{ins.improved ? '¿Qué hiciste distinto aquí?' : 'Vuelve el mes que viene.'}</p></div>
+            {ins.unrated.length > 0 && <div><dt>Sin evaluar todavía</dt><dd>{ins.unrated.map(d => d.name).join(', ')}</dd><p>Cuando lo sientas. No cuenta como cero.</p></div>}
           </dl>
         </Section>
       )}
 
       <Evolution months={months} selected={selected} />
+    </>
+  );
+}
+
+function DimHistory({ id }) {
+  const { state } = useStore();
+  const months = evaluationMonths(state).filter(m => isNum(state.wheel.evaluations[m].scores?.[id]));
+  if (months.length < 2) return <p className="muted small">La evolución de esta área aparecerá cuando tengas al menos dos evaluaciones.</p>;
+  return (
+    <div className="mini-history">
+      {months.map(m => <span key={m}><small>{monthLabel(m, { month: 'short' })}</small>{state.wheel.evaluations[m].scores[id]}</span>)}
     </div>
   );
 }
@@ -140,25 +154,21 @@ function Evolution({ months, selected }) {
   if (months.length < 2) {
     return (
       <Section kicker="En el tiempo" title="Mi evolución">
-        <Empty icon={History} title="Tu historia acaba de empezar">
-          Esta es tu primera evaluación. Vuelve el mes que viene y pulsa «Empezar la evaluación»: tu rueda empezará a mostrar cómo se mueve tu vida.
-        </Empty>
+        <Empty icon={History} title="Tu historia acaba de empezar">Vuelve el mes que viene y pulsa «Empezar la evaluación»: tu rueda empezará a mostrar cómo se mueve tu vida.</Empty>
       </Section>
     );
   }
   const labels = months.map(m => monthLabel(m, { month: 'short' }));
   const dim = DIMENSIONS.find(d => d.id === selected);
+  const r = v => (isNum(v) ? Math.round(v * 10) / 10 : null);
   const series = [
-    { id: 'life', label: 'Puntuación de vida', color: 'var(--forest)', bold: true, values: months.map(m => lifeScore(state.wheel.evaluations[m].scores)) },
-    { id: selected, label: dim.name, color: 'var(--clay)', values: months.map(m => state.wheel.evaluations[m].scores[selected] ?? null) },
+    { id: 'life', label: 'Puntuación de vida', color: 'var(--forest)', bold: true, values: months.map(m => r(lifeScore(state.wheel.evaluations[m].scores))) },
+    { id: selected, label: dim.name, color: 'var(--clay)', values: months.map(m => r(state.wheel.evaluations[m].scores?.[selected])) },
   ];
   return (
     <Section kicker="En el tiempo" title="Mi evolución">
-      <div className="legend">
-        <span><i className="sw forest" /> Puntuación de vida</span>
-        <span><i className="sw clay" /> {dim.name}</span>
-      </div>
-      <LineChart labels={labels} series={series.map(s => ({ ...s, values: s.values.map(v => (typeof v === 'number' ? Math.round(v * 10) / 10 : null)) }))} />
+      <div className="legend"><span><i className="sw forest" /> Puntuación de vida</span><span><i className="sw clay" /> {dim.name}</span></div>
+      <LineChart labels={labels} series={series} />
       <div className="table-wrap">
         <table className="history">
           <thead><tr><th>Área</th>{months.map(m => <th key={m}>{monthLabel(m, { month: 'short', year: '2-digit' })}</th>)}</tr></thead>
@@ -166,7 +176,7 @@ function Evolution({ months, selected }) {
             {DIMENSIONS.map(d => (
               <tr key={d.id} className={d.id === selected ? 'selected' : ''}>
                 <td>{d.name}</td>
-                {months.map(m => <td key={m}>{state.wheel.evaluations[m].scores[d.id] ?? '—'}</td>)}
+                {months.map(m => <td key={m}>{state.wheel.evaluations[m].scores?.[d.id] ?? '—'}</td>)}
               </tr>
             ))}
             <tr className="total"><td>Puntuación de vida</td>{months.map(m => <td key={m}>{lifeScore(state.wheel.evaluations[m].scores)?.toFixed(1) ?? '—'}</td>)}</tr>

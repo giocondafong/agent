@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { monthKey, monthLabel, shiftMonth, uid, useStore } from '../store.jsx';
 import { PairBars, Ring } from '../components/charts.jsx';
-import { AddRow, DeleteButton, Empty, NumberInput, PageHeader, Progress, Section, Tag, fmtMoney } from '../components/ui.jsx';
+import { AddRow, DeleteButton, Empty, NumberInput, Progress, Section, Tag, fmtMoney } from '../components/ui.jsx';
 
 export default function Finances() {
   const { state, update } = useStore();
@@ -27,12 +27,12 @@ export default function Finances() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Finanzas y libertad" title="El dinero como fuente de paz" intro="No se trata de tener más, sino de sentir seguridad, libertad y coherencia. Números sencillos, mirados con calma.">
+      <div className="row-gap currency-row">
         <label className="currency">
           Símbolo de moneda
           <input className="text-input" value={cur} maxLength={4} onChange={e => update(s => { s.finances.currency = e.target.value; })} />
         </label>
-      </PageHeader>
+      </div>
 
       <Section kicker="Resumen del mes" title={monthLabel(month)}
         actions={
@@ -41,9 +41,10 @@ export default function Finances() {
             {month !== monthKey() && <button className="text-btn" onClick={() => setMonth(shiftMonth(month, 1))}>Siguiente →</button>}
           </div>
         }>
-        <div className="money-grid">
+        <div className="money-grid four">
           <label className="money-field"><span className="kicker">Ingresos</span><NumberInput prefix={cur} value={m.income} onChange={v => setMonthVal('income', v)} aria-label="Ingresos del mes" /></label>
           <label className="money-field"><span className="kicker">Gastos</span><NumberInput prefix={cur} value={m.expenses} onChange={v => setMonthVal('expenses', v)} aria-label="Gastos del mes" /></label>
+          <label className="money-field"><span className="kicker">Ahorré este mes</span><NumberInput prefix={cur} value={m.saved} onChange={v => setMonthVal('saved', v)} aria-label="Ahorro del mes" /></label>
           <div className="money-field">
             <span className="kicker">Para mi futuro</span>
             <span className={`money-big ${net < 0 ? 'neg' : ''}`}>{fmt(net)}</span>

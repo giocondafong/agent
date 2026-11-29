@@ -1,14 +1,9 @@
 import { useState } from 'react';
 import { Moon } from 'lucide-react';
-import { SPIRIT_PROMPTS } from '../data.js';
+import { SPIRIT_PROMPTS, SPIRIT_TYPES as TYPES } from '../data.js';
 import { dayKey, dayLabel, uid, useStore } from '../store.jsx';
-import { DeleteButton, Empty, Field, PageHeader, Section, Tabs, Tag } from '../components/ui.jsx';
+import { DeleteButton, Empty, Field, Section, Tabs, Tag } from '../components/ui.jsx';
 
-const TYPES = [
-  { id: 'prayer', label: 'Oración' },
-  { id: 'meditation', label: 'Meditación' },
-  { id: 'reflection', label: 'Reflexión espiritual' },
-];
 
 export default function Spirit() {
   const { state, update } = useStore();
@@ -19,7 +14,6 @@ export default function Spirit() {
 
   return (
     <div className="page spirit">
-      <PageHeader eyebrow="Espiritualidad y paz interior" title="Un rincón tranquilo y propio" intro="Un espacio privado para lo que te conecta con algo más grande que tú: la oración, la meditación, el silencio, la naturaleza o simplemente el asombro. Todo lo que escribas aquí se queda en este navegador." />
 
       <Section kicker={dayLabel(today, { weekday: 'long', month: 'long', day: 'numeric' })} title="Tres cosas que agradezco">
         <ol className="gratitude">
@@ -48,7 +42,7 @@ export default function Spirit() {
       <Journal />
 
       <Section kicker="Preguntas amables" title="Preguntas para quedarse con ellas">
-        <div className="grid-3">
+        <div className="grid-2">
           {SPIRIT_PROMPTS.map(p => (
             <Field key={p.id} label={p.q} value={sp.prompts[p.id]} onChange={v => update(s => { s.spirit.prompts[p.id] = v; })} rows={4} serif />
           ))}
@@ -75,7 +69,7 @@ function Journal() {
   };
 
   return (
-    <Section kicker="Diario" title="Oración, meditación y reflexión">
+    <Section kicker="Diario espiritual" title="Oración, lectura, reflexión y quietud">
       <div className="composer">
         <Tabs value={type} onChange={setType} options={TYPES} />
         <textarea className="serif-input" rows={4} value={text} onChange={e => setText(e.target.value)} placeholder="Escribe lo que hay en tu corazón…" aria-label="Nueva entrada del diario" />
@@ -117,7 +111,7 @@ function Quotes() {
     setText(''); setSource('');
   };
   return (
-    <Section kicker="Palabras que me sostienen" title="Citas y textos sagrados">
+    <Section kicker="Palabras que me sostienen" title="Lecturas, textos y citas">
       <form className="quote-form" onSubmit={add}>
         <textarea className="serif-input" rows={2} value={text} onChange={e => setText(e.target.value)} placeholder="Un versículo, una frase, una enseñanza…" aria-label="Cita" />
         <div className="add-row">

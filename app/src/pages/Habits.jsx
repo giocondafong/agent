@@ -1,87 +1,68 @@
 import { useState } from 'react';
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
-import { HABITS } from '../data.js';
-import { dayKey, dayLabel, parseDay, useStore, weekDays } from '../store.jsx';
-import { PageHeader, Section, Tag, textKind } from '../components/ui.jsx';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { dayKey, dayLabel, parseDay, shiftDay, uid, useStore, weekDays } from '../store.jsx';
+import { AddRow, AutoText, DeleteButton, Field, Section, Tag, textKind } from '../components/ui.jsx';
 
+/** The ten Ikigai principles as editable practices, looked at week by week. No streaks, no guilt. */
 export default function Habits() {
   const { state, update } = useStore();
   const today = dayKey();
-  const [day, setDay] = useState(today);
-  const [openNote, setOpenNote] = useState(null);
-  const done = state.habits.log[day] || [];
-  const week = weekDays(parseDay(day));
+  const [anchor, setAnchor] = useState(today);
+  const week = weekDays(parseDay(anchor));
+  const wk = week[0];
+  const list = state.habits.list;
 
-  const shift = n => { const d = parseDay(day); d.setDate(d.getDate() + n); const k = dayKey(d); if (k <= today) setDay(k); };
   const toggle = (d, id) => update(s => {
-    const list = s.habits.log[d] || [];
-    s.habits.log[d] = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+    const l = s.habits.log[d] || [];
+    s.habits.log[d] = l.includes(id) ? l.filter(x => x !== id) : [...l, id];
     if (!s.habits.log[d].length) delete s.habits.log[d];
   });
-
-  const weekCount = week.reduce((n, d) => n + (state.habits.log[d]?.length || 0), 0);
-  const touched = HABITS.filter(h => week.some(d => state.habits.log[d]?.includes(h.id))).length;
+  const setH = (id, patch) => update(s => { Object.assign(s.habits.list.find(h => h.id === id), patch); });
+  const lived = list.filter(h => week.some(d => state.habits.log[d]?.includes(h.id))).length;
 
   return (
-    <div className="page">
-      <PageHeader eyebrow="Mis hábitos ikigai" title="Diez prácticas tranquilas" intro="Inspiradas en las diez reglas del ikigai. Son invitaciones, no obligaciones. Algunos días volverás a muchas y otros a una sola. Ambas cosas están bien." />
-
+    <>
       <div className="day-nav">
-        <button className="icon-btn" onClick={() => shift(-1)} aria-label="Día anterior"><ChevronLeft size={18} strokeWidth={1.4} /></button>
-        <span className="day-title">{day === today ? 'Hoy' : dayLabel(day, { weekday: 'long' })} <small>{dayLabel(day, { day: 'numeric', month: 'long' })}</small></span>
-        <button className="icon-btn" onClick={() => shift(1)} disabled={day >= today} aria-label="Día siguiente"><ChevronRight size={18} strokeWidth={1.4} /></button>
-        {day !== today && <button className="text-btn" onClick={() => setDay(today)}>Volver a hoy</button>}
+        <button className="icon-btn" onClick={() => setAnchor(shiftDay(wk, -7))} aria-label="Semana anterior"><ChevronLeft size={18} strokeWidth={1.4} /></button>
+        <span className="day-title">Semana del {dayLabel(wk, { day: 'numeric', month: 'long' })}</span>
+        <button className="icon-btn" onClick={() => setAnchor(shiftDay(wk, 7))} disabled={shiftDay(wk, 7) > today} aria-label="Semana siguiente"><ChevronRight size={18} strokeWidth={1.4} /></button>
+        {!week.includes(today) && <button className="text-btn" onClick={() => setAnchor(today)}>Volver a esta semana</button>}
       </div>
+      <p className="muted">{lived ? `Esta semana viviste ${lived} de ${list.length} prácticas, aunque sea una vez.` : 'Todavía no hay nada marcado esta semana, y está perfectamente bien.'} Las semanas imperfectas también cuentan.</p>
 
       <ol className="habits">
-        {HABITS.map((h, i) => {
-          const on = done.includes(h.id);
-          const note = state.habits.notes[h.id] || '';
+        {list.map((h, i) => {
+          const times = week.filter(d => state.habits.log[d]?.includes(h.id)).length;
           return (
-            <li key={h.id} className={on ? 'on' : ''}>
-              <button className={`check big ${on ? 'on' : ''}`} onClick={() => toggle(day, h.id)} aria-pressed={on} aria-label={`${h.title}${on ? ' (hecho)' : ''}`}>
-                {on && <Check size={14} strokeWidth={2} />}
-              </button>
+            <li key={h.id} className={times ? 'on' : ''}>
               <div className="habit-body">
-                <span className="habit-num">{String(i + 1).padStart(2, '0')}</span>
-                <h3>{h.title}</h3>
-                <p>{h.practice}</p>
-                {openNote === h.id ? (
-                  <textarea className="serif-input habit-note" autoFocus rows={2} value={note} placeholder="¿Cómo se ve esta práctica en mi vida?"
-                    onChange={e => update(s => { s.habits.notes[h.id] = e.target.value; })} onBlur={() => setOpenNote(null)} aria-label={`Nota personal sobre ${h.title}`} />
-                ) : (
-                  <button className="note-btn" onClick={() => setOpenNote(h.id)}>{note ? <><Tag kind={textKind(note)} /> <em>{note.replace(/^(Sugerencia|Pregunta):\s*/, '')}</em></> : '+ Añadir una nota personal'}</button>
-                )}
+                <span className="habit-num">{String(i + 1).padStart(2, '0')}{times ? ` · ${times} ${times === 1 ? 'vez' : 'veces'} esta semana` : ''}</span>
+                <AutoText className="habit-title" value={h.title} onChange={v => setH(h.id, { title: v })} aria-label="Principio" />
+                <AutoText className="habit-practice" value={h.practice} placeholder="Cómo lo vivo en la práctica…" onChange={v => setH(h.id, { practice: v })} aria-label="Práctica" />
+                <div className="habit-dots">
+                  {week.map(d => {
+                    const on = state.habits.log[d]?.includes(h.id);
+                    return (
+                      <button key={d} className={`dot labeled ${on ? 'on' : ''} ${d === today ? 'today' : ''}`} disabled={d > today} onClick={() => toggle(d, h.id)}
+                        aria-label={`${h.title}, ${dayLabel(d)}${on ? ' (vivido)' : ''}`} title={dayLabel(d)}>{dayLabel(d, { weekday: 'narrow' })}</button>
+                    );
+                  })}
+                </div>
+                <div className="habit-note-row">
+                  <Tag kind={textKind(h.note)} onAccept={() => setH(h.id, { note: (h.note || '').replace(/^(Sugerencia|Pregunta):\s*/, '') })} />
+                  <AutoText className="habit-note" value={h.note} placeholder="+ Una nota personal: cómo se ve en mi vida" onChange={v => setH(h.id, { note: v })} aria-label="Nota personal" />
+                </div>
               </div>
+              <DeleteButton onClick={() => confirm(`¿Quitar «${h.title}» de tus prácticas?`) && update(s => { s.habits.list = s.habits.list.filter(x => x.id !== h.id); })} />
             </li>
           );
         })}
       </ol>
+      <AddRow placeholder="Añade una práctica propia" onAdd={title => update(s => { s.habits.list.push({ id: uid(), title, practice: '', note: '' }); })} />
 
-      <Section kicker={`Semana del ${dayLabel(week[0], { day: 'numeric', month: 'long' })}`} title="Esta semana, con calma">
-        <p className="muted">{weekCount ? `Esta semana volviste a ${touched} de las diez prácticas.` : 'Todavía no hay nada marcado esta semana, y está perfectamente bien.'}</p>
-        <div className="table-wrap">
-          <table className="week-grid">
-            <thead><tr><th />{week.map(d => <th key={d} className={d === today ? 'today' : ''}>{dayLabel(d, { weekday: 'narrow' })}<small>{parseDay(d).getDate()}</small></th>)}</tr></thead>
-            <tbody>
-              {HABITS.map(h => (
-                <tr key={h.id}>
-                  <td>{h.title}</td>
-                  {week.map(d => {
-                    const on = state.habits.log[d]?.includes(h.id);
-                    const future = d > today;
-                    return (
-                      <td key={d}>
-                        <button className={`dot ${on ? 'on' : ''}`} disabled={future} onClick={() => toggle(d, h.id)} aria-label={`${h.title}, ${dayLabel(d)}${on ? ' (hecho)' : ''}`} />
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <Section kicker="Nota de la semana" title="¿Cómo viví estos principios?">
+        <Field value={state.habits.weekNotes[wk]} onChange={v => update(s => { s.habits.weekNotes[wk] = v; })} rows={2} serif placeholder="Sin evaluar, solo observar…" />
       </Section>
-    </div>
+    </>
   );
 }

@@ -1,35 +1,35 @@
 # My Ikigai — Life OS
 
-A personal sanctuary for reflection and intentional living, inspired by the Japanese philosophy of Ikigai and the Wheel of Life. It combines a reflective journal with a gentle life-strategy dashboard.
+Un sistema operativo personal para la alineación, no para la productividad. Combina la rueda de la vida, la exploración del ikigai, un tablero para ordenar la mente, un diario, hábitos inspirados en los 10 principios del ikigai, finanzas, relaciones, espiritualidad y una lista de vida.
 
-**The metric that matters: _Am I building a life I genuinely enjoy living?_**
+**Pregunta guía:** ¿Estoy construyendo una vida que disfruto de verdad, o solo una vida que parece exitosa?
 
-## Sections
+## Seis secciones
 
-- **Today**: date, season of life, daily reflection, Life Score, Wheel of Life overview, monthly focus and a daily mood check-in.
-- **Wheel of Life**: 10 areas scored from 1 to 10 (sliders or by dragging the radar points), notes, “what a 10/10 looks like”, goals, monthly evaluations, comparison between months, evolution over time and gentle insights.
-- **Ikigai**: four circles with an interactive Venn diagram, ideas you can place in several circles (drag them between columns or tap the tags), and a synthesis offered as an evolving hypothesis.
-- **Life Vision**: an editable manifesto, core values and the life you want to build.
-- **Ikigai Habits**: ten daily practices, personal notes and a weekly view without streaks.
-- **Flow & Joy**, **Inner Peace** (gratitude, prayer and meditation journal, quotes), **Moai** (people and meaningful moments), **Finances**, **Career & Growth**, **Monthly Reflection** (with an automatic summary) and the **2027 Journey** by quarter.
+1. **Inicio — ¿Dónde estoy?** Instantánea de la rueda, hasta 3 sugerencias de atención, 3 prioridades, cinco preguntas para el día, fechas próximas y recordatorios. Si el check-in muestra agobio o poca energía, la pantalla se simplifica a una prioridad, una tarea pequeña, un gesto de cuidado y una alegría.
+2. **Mapa de vida.** Rueda (satisfacción e importancia), reflexión por área, historial, visión y manifiesto, fortalezas, salud y energía, relaciones y moai, finanzas y carrera.
+3. **Mi ikigai.** Cuatro círculos con diagrama de Venn, síntesis como hipótesis, patrones que vuelven y los 10 principios por semanas.
+4. **Foco y plan.** Bandeja y tablero Ahora / Próximo / Más adelante / Soltar, filtro por energía, foco de 90 días (máx. 3 prioridades), proyectos (máx. 3 activos sugeridos), incubadora de ideas (máx. 2 activas), casa y gestiones, y el año por trimestres.
+5. **Diario.** Check-in diario, reflexión semanal, revisión mensual, espiritualidad e historial con patrones calculados solo con lo escrito.
+6. **Mi vida.** Alegrías, lista de vida, lugares y recuerdos con fotos, y flow.
 
-## Privacy and data
+## Privacidad
 
-Everything is stored **only in the browser** (`localStorage`). Nothing is sent to any server.
+Todo se guarda **solo en el navegador** (`localStorage`, y las fotos en IndexedDB). Nada se envía a ningún servidor ni a servicios externos.
 
-- The sidebar has **Export data (JSON)** for backups and **Import backup** to restore them or move to another device.
-- **Reset app** clears everything and restores the initial Wheel of Life.
-- The repository is public: the initial Wheel of Life scores and reflections are written into the code (`app/src/store.jsx`, function `seed`).
+- **Exportar datos (JSON)** incluye las fotos; **Importar copia** las restaura. Acepta también copias de la versión anterior y las migra.
+- **Reiniciar app** vuelve a un estado neutro.
+- Este repositorio es público y **no contiene datos personales**: el contenido personal se carga importando una copia privada.
 
-## Development
+## Desarrollo
 
-The source code lives in `app/` (React + Vite + Lucide). The build is written to the repository root so GitHub Pages can serve it directly from `main` / `(root)`.
+El código fuente está en `app/` (React + Vite + Lucide). La compilación se escribe en la raíz del repositorio para que GitHub Pages la sirva desde `main` / `(root)`.
 
 ```bash
 cd app
 npm install
-npm run dev     # local development
-npm run build   # regenerates index.html and assets/ at the root
+npm run dev     # desarrollo local
+npm run build   # regenera index.html y assets/ en la raíz
 ```
 
-The original goals board is still available at `/metas/`.
+El tablero de metas original sigue en `/metas/`.

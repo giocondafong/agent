@@ -214,3 +214,57 @@ export function Tabs({ value, onChange, options }) {
 
 export const fmtMoney = (n, cur = '$') =>
   `${cur}${(Number(n) || 0).toLocaleString('es-ES', { maximumFractionDigits: 0 })}`;
+
+/** Small labelled select. options: [{id,label}] or strings. */
+export function Select({ value, onChange, options, label, className = '', allowEmpty }) {
+  return (
+    <select className={`mini-select ${className}`} value={value ?? ''} onChange={e => onChange(e.target.value)} aria-label={label}>
+      {allowEmpty && <option value="">{allowEmpty}</option>}
+      {options.map(o => typeof o === 'string'
+        ? <option key={o} value={o}>{o}</option>
+        : <option key={o.id} value={o.id}>{o.label}</option>)}
+    </select>
+  );
+}
+
+/** Pill group: single or multiple choice. */
+export function Pills({ value, onChange, options, multiple = false, label, small = false }) {
+  const isOn = id => (multiple ? (value || []).includes(id) : value === id);
+  const toggle = id => {
+    if (multiple) onChange(isOn(id) ? value.filter(x => x !== id) : [...(value || []), id]);
+    else onChange(isOn(id) ? null : id);
+  };
+  return (
+    <div className={`mood-row ${small ? 'small' : ''}`} role={multiple ? 'group' : 'radiogroup'} aria-label={label}>
+      {options.map(o => (
+        <button key={o.id} type="button" role={multiple ? 'checkbox' : 'radio'} aria-checked={isOn(o.id)}
+          className={`mood ${o.tone || 'sage'} ${isOn(o.id) ? 'on' : ''}`} onClick={() => toggle(o.id)}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+/** Compact 1–10 slider with its value. */
+export function Slider10({ value, onChange, label, min = 1, max = 10, step = 1 }) {
+  const v = typeof value === 'number' ? value : null;
+  return (
+    <label className="slider10">
+      <span className="slider10-head"><span>{label}</span><strong>{v ?? '—'}</strong></span>
+      <input type="range" min={min} max={max} step={step} value={v ?? Math.round((min + max) / 2)}
+        className={v === null ? 'unset' : ''} style={{ '--p': (((v ?? min) - min) / (max - min)) * 100 + '%' }}
+        onChange={e => onChange(Number(e.target.value))} aria-label={label} />
+    </label>
+  );
+}
+
+/** Hash-based sub navigation inside a section. */
+export function SubNav({ section, tabs, current }) {
+  return (
+    <nav className="subnav" aria-label="Secciones">
+      {tabs.map(t => (
+        <a key={t.id} href={`#/${section}${t.id ? '/' + t.id : ''}`} className={current === t.id ? 'active' : ''} aria-current={current === t.id ? 'page' : undefined}>{t.label}</a>
+      ))}
+    </nav>
+  );
+}
+

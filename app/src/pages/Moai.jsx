@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Users } from 'lucide-react';
 import { CIRCLES, MOAI_PROMPTS } from '../data.js';
 import { dayKey, dayLabel, uid, useStore } from '../store.jsx';
-import { AddRow, DeleteButton, Empty, Field, PageHeader, Section, Tabs } from '../components/ui.jsx';
+import { AddRow, DeleteButton, Empty, Field, Section, Tabs } from '../components/ui.jsx';
 
 export default function Moai() {
   const { state, update } = useStore();
@@ -15,7 +15,6 @@ export default function Moai() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Relaciones y moai" title="Mi círculo de apoyo" intro="En Okinawa, un moai es un pequeño grupo de personas que se apoyan durante toda la vida. ¿Quién forma parte del tuyo y cómo puedes cuidarlo?" />
 
       <Section kicker="Reflexionar" title="Mirar mis relaciones">
         <div className="grid-2">
