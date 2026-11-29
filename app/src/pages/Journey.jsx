@@ -1,7 +1,7 @@
 import { useStore } from '../store.jsx';
 import { CheckList, PageHeader } from '../components/ui.jsx';
 
-const MONTHS = ['January – March', 'April – June', 'July – September', 'October – December'];
+const MONTHS = ['Enero – marzo', 'Abril – junio', 'Julio – septiembre', 'Octubre – diciembre'];
 
 export default function Journey() {
   const { state, update } = useStore();
@@ -10,8 +10,8 @@ export default function Journey() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="2027 Life Journey" title="A year in four movements" intro="Each quarter has a theme — a gentle lens for where to place your attention. Edit the names and themes so they feel like yours." />
-      {currentQ === -1 && <p className="muted">2027 begins soon. This is a lovely moment to set your intentions.</p>}
+      <PageHeader eyebrow="Mi viaje 2027" title="Un año en cuatro movimientos" intro="Cada trimestre tiene un tema: una forma amable de decidir dónde poner tu atención. Edita los nombres y los temas para que se sientan tuyos." />
+      {currentQ === -1 && <p className="muted">2027 empieza pronto. Es un momento precioso para fijar tus intenciones.</p>}
       <ol className="journey">
         {state.journey.map((q, i) => {
           const set = fn => update(s => fn(s.journey[i]));
@@ -19,14 +19,14 @@ export default function Journey() {
           return (
             <li key={q.id} className={`quarter ${i === currentQ ? 'current' : ''}`}>
               <div className="quarter-head">
-                <span className="q-num">Q{i + 1}</span>
+                <span className="q-num">T{i + 1}</span>
                 <span className="q-months">{MONTHS[i]} 2027</span>
-                {i === currentQ && <span className="pill">Now</span>}
+                {i === currentQ && <span className="pill">Ahora</span>}
               </div>
-              <input className="q-name" value={q.name} onChange={e => set(x => { x.name = e.target.value; })} aria-label={`Q${i + 1} name`} />
-              <textarea className="q-theme" rows={2} value={q.theme} onChange={e => set(x => { x.theme = e.target.value; })} aria-label={`Q${i + 1} themes`} />
-              <p className="kicker">Intentions {q.goals.length > 0 && `· ${done} of ${q.goals.length} lived`}</p>
-              <CheckList items={q.goals} onChange={v => set(x => { x.goals = v; })} placeholder="Add an intention…" />
+              <input className="q-name" value={q.name} onChange={e => set(x => { x.name = e.target.value; })} aria-label={`Nombre del T${i + 1}`} />
+              <textarea className="q-theme" rows={2} value={q.theme} onChange={e => set(x => { x.theme = e.target.value; })} aria-label={`Temas del T${i + 1}`} />
+              <p className="kicker">Intenciones {q.goals.length > 0 && `· ${done} de ${q.goals.length} vividas`}</p>
+              <CheckList items={q.goals} onChange={v => set(x => { x.goals = v; })} placeholder="Añade una intención…" />
             </li>
           );
         })}

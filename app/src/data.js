@@ -1,104 +1,113 @@
 export const DIMENSIONS = [
-  { id: 'health', name: 'Physical & Mental Health', short: 'Health' },
-  { id: 'growth', name: 'Personal Growth', short: 'Growth' },
-  { id: 'family', name: 'Family', short: 'Family' },
-  { id: 'romance', name: 'Romantic Relationship', short: 'Love' },
-  { id: 'friends', name: 'Friends & Community', short: 'Friends' },
-  { id: 'finances', name: 'Finances', short: 'Finances' },
-  { id: 'career', name: 'Career & Learning', short: 'Career' },
-  { id: 'joy', name: 'Recreation & Joy', short: 'Joy' },
-  { id: 'spirit', name: 'Spirituality', short: 'Spirit' },
-  { id: 'purpose', name: 'Purpose & Meaning', short: 'Purpose' },
+  { id: 'health', name: 'Salud física y mental', short: 'Salud' },
+  { id: 'growth', name: 'Crecimiento personal', short: 'Crecimiento' },
+  { id: 'family', name: 'Familia', short: 'Familia' },
+  { id: 'romance', name: 'Relación de pareja', short: 'Pareja' },
+  { id: 'friends', name: 'Amistades y comunidad', short: 'Amistades' },
+  { id: 'finances', name: 'Finanzas', short: 'Finanzas' },
+  { id: 'career', name: 'Carrera y aprendizaje', short: 'Carrera' },
+  { id: 'joy', name: 'Ocio y alegría', short: 'Alegría' },
+  { id: 'spirit', name: 'Espiritualidad', short: 'Espíritu' },
+  { id: 'purpose', name: 'Propósito y sentido', short: 'Propósito' },
 ];
 
+// Wording avoids gendered adjectives so it fits anyone.
 export const MOODS = [
-  { id: 'peaceful', label: 'Peaceful', tone: 'sage' },
-  { id: 'happy', label: 'Happy', tone: 'sage' },
-  { id: 'energized', label: 'Energized', tone: 'sage' },
-  { id: 'overwhelmed', label: 'Overwhelmed', tone: 'clay' },
-  { id: 'disconnected', label: 'Disconnected', tone: 'clay' },
-  { id: 'sad', label: 'Sad', tone: 'stone' },
-  { id: 'uncertain', label: 'Uncertain', tone: 'stone' },
+  { id: 'peaceful', label: 'En paz', tone: 'sage' },
+  { id: 'happy', label: 'Feliz', tone: 'sage' },
+  { id: 'energized', label: 'Con energía', tone: 'sage' },
+  { id: 'overwhelmed', label: 'Con agobio', tone: 'clay' },
+  { id: 'disconnected', label: 'Con desconexión', tone: 'clay' },
+  { id: 'sad', label: 'Con tristeza', tone: 'stone' },
+  { id: 'uncertain', label: 'Con incertidumbre', tone: 'stone' },
 ];
 
 export const HABITS = [
-  { id: 'active', title: 'Stay active; don’t retire from life', practice: 'Do one thing today that keeps you engaged with the world — a walk, a task you care about, a conversation.' },
-  { id: 'slow', title: 'Take it slow', practice: 'Choose one moment to move more slowly than usual. Unhurried is not unproductive.' },
-  { id: 'eighty', title: 'Don’t fill your stomach completely', practice: 'Hara hachi bu — pause during one meal and notice when you are comfortably satisfied.' },
-  { id: 'friends', title: 'Surround yourself with good friends', practice: 'Reach out to someone who makes you feel at home, even with a short message.' },
-  { id: 'shape', title: 'Get in shape for your next birthday', practice: 'Gentle movement that your future self will thank you for. Any amount counts.' },
-  { id: 'smile', title: 'Smile', practice: 'Notice one thing that genuinely makes you smile today, and let it.' },
-  { id: 'nature', title: 'Reconnect with nature', practice: 'Spend a few minutes with sky, trees, water or plants — and actually look.' },
-  { id: 'thanks', title: 'Give thanks', practice: 'Name what you are grateful for: a person, a moment, your breath.' },
-  { id: 'moment', title: 'Live in the moment', practice: 'Do one ordinary thing with full attention, without your phone.' },
-  { id: 'ikigai', title: 'Follow your Ikigai', practice: 'Spend some time — even ten minutes — on something that feels like yours.' },
+  { id: 'active', title: 'Sigue en movimiento; no te retires de la vida', practice: 'Haz hoy algo que te mantenga en contacto con el mundo: un paseo, una tarea que te importe, una conversación.' },
+  { id: 'slow', title: 'Tómatelo con calma', practice: 'Elige un momento para ir más despacio de lo normal. Sin prisa no significa sin avanzar.' },
+  { id: 'eighty', title: 'No llenes el estómago del todo', practice: 'Hara hachi bu: haz una pausa en una comida y nota cuándo ya estás a gusto.' },
+  { id: 'friends', title: 'Rodéate de buenas amistades', practice: 'Escribe a alguien con quien te sientas en casa, aunque sea un mensaje corto.' },
+  { id: 'shape', title: 'Ponte en forma para tu próximo cumpleaños', practice: 'Movimiento amable que tu yo del futuro agradecerá. Cualquier cantidad cuenta.' },
+  { id: 'smile', title: 'Sonríe', practice: 'Fíjate en algo que de verdad te haga sonreír hoy, y permítetelo.' },
+  { id: 'nature', title: 'Reconecta con la naturaleza', practice: 'Pasa unos minutos con el cielo, los árboles, el agua o las plantas, y míralos de verdad.' },
+  { id: 'thanks', title: 'Da las gracias', practice: 'Nombra algo que agradeces: una persona, un momento, tu respiración.' },
+  { id: 'moment', title: 'Vive el momento', practice: 'Haz una cosa cotidiana con toda tu atención, sin el móvil.' },
+  { id: 'ikigai', title: 'Sigue tu ikigai', practice: 'Dedica un rato, aunque sean diez minutos, a algo que sientas tuyo.' },
 ];
 
 export const REFLECTIONS = [
-  'You do not have to earn rest. Rest is part of the work of living well.',
-  'Small, steady attention to what matters is how a meaningful life is built.',
-  'Peace is not the absence of ambition. It is ambition that no longer costs you yourself.',
-  'Notice what made today feel alive. That is information, not luck.',
-  'A low score is not a verdict. It is simply where the light is asking to go next.',
-  'The people who make you feel safe are part of your wealth.',
-  'Slow is a direction too.',
-  'Ask less “What should I achieve?” and more “What do I want my days to feel like?”',
-  'Gratitude turns what you have into enough.',
-  'You are allowed to grow without becoming someone you don’t recognize.',
-  'What you repeat gently becomes who you are.',
-  'Being present is the most underrated form of success.',
-  'Let your purpose be a compass, not a cage.',
-  'Some seasons are for planting, some for resting. Both belong to the year.',
-  'You can hold big dreams in an open, unhurried hand.',
-  'Joy is not a reward for finishing. It is fuel for continuing.',
-  'Return to your breath. It has been waiting for you all day.',
-  'Your worth was never measured in titles.',
-  'Choose depth over speed in at least one thing today.',
-  'Balance is not a place you arrive. It is a practice you return to.',
-  'The moments you lose track of time are pointing at something.',
-  'Care for your body as the home your purpose lives in.',
-  'What would today look like if you trusted yourself a little more?',
-  'A good life is mostly made of ordinary days lived with attention.',
-  'Let go of one thing you were never meant to carry.',
-  'Connection is a habit, not an accident.',
-  'Curiosity is a quiet form of courage.',
-  'Enough is a beautiful word.',
-  'You can begin again at any hour of the day.',
-  'The question is not whether your life looks good. It is whether it feels like yours.',
+  'No tienes que ganarte el descanso. Descansar también es parte de vivir bien.',
+  'La atención pequeña y constante a lo que importa es la forma de construir una vida con sentido.',
+  'La paz no es la ausencia de ambición. Es una ambición que ya no te cuesta ser tú.',
+  'Fíjate en qué hizo que hoy te sintieras con vida. Eso es información, no suerte.',
+  'Una puntuación baja no es un veredicto. Solo indica hacia dónde quiere ir la luz.',
+  'Las personas que te hacen sentir a salvo también son parte de tu riqueza.',
+  'Ir despacio también es una dirección.',
+  'Pregúntate menos «¿qué debo lograr?» y más «¿cómo quiero que se sientan mis días?».',
+  'La gratitud convierte lo que tienes en suficiente.',
+  'Puedes crecer sin convertirte en alguien que no reconoces.',
+  'Lo que repites con suavidad acaba siendo quien eres.',
+  'Estar presente es la forma de éxito más subestimada.',
+  'Que tu propósito sea una brújula, no una jaula.',
+  'Hay temporadas para sembrar y temporadas para descansar. Ambas pertenecen al año.',
+  'Puedes sostener grandes sueños con la mano abierta y sin prisa.',
+  'La alegría no es el premio por terminar. Es el combustible para seguir.',
+  'Vuelve a tu respiración. Lleva todo el día esperándote.',
+  'Tu valor nunca se midió en títulos.',
+  'Hoy, elige la profundidad antes que la velocidad en al menos una cosa.',
+  'El equilibrio no es un lugar al que se llega. Es una práctica a la que se vuelve.',
+  'Los momentos en que pierdes la noción del tiempo señalan algo.',
+  'Cuida tu cuerpo: es la casa donde vive tu propósito.',
+  '¿Cómo sería hoy si confiaras un poco más en ti?',
+  'Una buena vida está hecha sobre todo de días corrientes vividos con atención.',
+  'Suelta una cosa que nunca te tocó cargar.',
+  'La conexión es un hábito, no un accidente.',
+  'La curiosidad es una forma tranquila de valentía.',
+  'Suficiente es una palabra preciosa.',
+  'Puedes volver a empezar a cualquier hora del día.',
+  'La pregunta no es si tu vida se ve bien, sino si se siente tuya.',
 ];
 
 export const SEASONS = [
-  'A season of reconnection',
-  'A season of discovery',
-  'A season of building',
-  'A season of rest',
-  'A season of transition',
-  'A season of harvest',
+  'Una etapa de reconexión',
+  'Una etapa de descubrimiento',
+  'Una etapa de construcción',
+  'Una etapa de descanso',
+  'Una etapa de transición',
+  'Una etapa de cosecha',
 ];
 
 export const IKIGAI_CATS = [
-  { id: 'love', label: 'What I love', short: 'Love', color: '#C58C78',
-    prompts: ['Activities that make me happy', 'What makes me lose track of time', 'What makes me feel alive', 'My passions'] },
-  { id: 'good', label: 'What I am good at', short: 'Good at', color: '#9BAE9D',
-    prompts: ['Natural strengths', 'Skills', 'Talents', 'Experiences', 'What others recognize in me'] },
-  { id: 'need', label: 'What the world needs', short: 'World needs', color: '#344C40',
-    prompts: ['Problems I care about', 'Causes I believe in', 'Contributions I want to make', 'Impact I want to have'] },
-  { id: 'paid', label: 'What I can be paid for', short: 'Paid for', color: '#8A8984',
-    prompts: ['Professional skills', 'Business opportunities', 'Career paths', 'Expertise', 'Value I can offer'] },
+  { id: 'love', label: 'Lo que amo', short: 'Amo', color: 'var(--clay)',
+    prompts: ['Actividades que me hacen feliz', 'Lo que me hace perder la noción del tiempo', 'Lo que me hace sentir con vida', 'Mis pasiones'] },
+  { id: 'good', label: 'Lo que se me da bien', short: 'Talento', color: 'var(--sage)',
+    prompts: ['Fortalezas naturales', 'Habilidades', 'Talentos', 'Experiencias', 'Lo que otras personas reconocen en mí'] },
+  { id: 'need', label: 'Lo que el mundo necesita', short: 'Mundo', color: 'var(--forest)',
+    prompts: ['Problemas que me importan', 'Causas en las que creo', 'Contribuciones que quiero hacer', 'El impacto que quiero tener'] },
+  { id: 'paid', label: 'Por lo que me pueden pagar', short: 'Ingreso', color: 'var(--stone)',
+    prompts: ['Habilidades profesionales', 'Oportunidades de negocio', 'Caminos profesionales', 'Experiencia', 'El valor que puedo ofrecer'] },
 ];
 
 export const VISION_FIELDS = [
-  { id: 'vision', label: 'My personal vision' },
-  { id: 'become', label: 'Who I want to become' },
-  { id: 'feel', label: 'How I want to feel every day' },
-  { id: 'lifestyle', label: 'My ideal lifestyle' },
-  { id: 'success', label: 'My definition of success' },
-  { id: 'contribute', label: 'What I want to contribute to the world' },
-  { id: 'legacy', label: 'The legacy I want to leave' },
-  { id: 'refuse', label: 'What I refuse to sacrifice to achieve success' },
+  { id: 'vision', label: 'Mi visión personal' },
+  { id: 'become', label: 'La persona en la que quiero convertirme' },
+  { id: 'feel', label: 'Cómo quiero sentirme cada día' },
+  { id: 'lifestyle', label: 'Mi estilo de vida ideal' },
+  { id: 'success', label: 'Mi definición de éxito' },
+  { id: 'contribute', label: 'Lo que quiero aportar al mundo' },
+  { id: 'legacy', label: 'El legado que quiero dejar' },
+  { id: 'refuse', label: 'Lo que me niego a sacrificar para tener éxito' },
 ];
 
-export const DEFAULT_MANIFESTO = `I want to build a life where I can grow without losing my peace.
+export const DEFAULT_MANIFESTO = `Quiero construir una vida en la que pueda crecer sin perder mi paz.
+Quiero usar mis talentos para contribuir al mundo, crear proyectos con sentido y dejar un impacto positivo.
+Quiero cuidar mi cuerpo, fortalecer mi espíritu, cultivar relaciones profundas y disfrutar de las cosas pequeñas.
+No quiero medir mi valor por mis logros, mi cargo, el dinero o el reconocimiento.
+Quiero ambición, pero también serenidad. Quiero descubrir, aprender, amar, crear y estar presente.
+Mi propósito no es solo llegar lejos, sino disfrutar del camino y darle sentido a mi existencia.`;
+
+// The original English defaults, so saved data that still holds them can be translated.
+export const EN_MANIFESTO = `I want to build a life where I can grow without losing my peace.
 I want to use my talents to contribute to the world, create meaningful projects, and leave a positive impact.
 I want to care for my body, strengthen my spirit, cultivate deep relationships, and enjoy the little things.
 I don't want to measure my worth by my achievements, job title, money, or recognition.
@@ -106,52 +115,73 @@ I want ambition, but also serenity. I want to discover, learn, love, create, and
 My purpose is not only to go far, but to enjoy the journey and make my existence meaningful.`;
 
 export const FLOW_QUESTIONS = [
-  { id: 'time', q: 'What activities make me lose track of time?' },
-  { id: 'alive', q: 'When do I feel most alive?' },
-  { id: 'energy', q: 'What activities leave me energized instead of drained?' },
-  { id: 'unrewarded', q: 'What would I do even if nobody rewarded me?' },
-  { id: 'miss', q: 'What have I not done in a long time that I miss?' },
+  { id: 'time', q: '¿Qué actividades me hacen perder la noción del tiempo?' },
+  { id: 'alive', q: '¿Cuándo me siento con más vida?' },
+  { id: 'energy', q: '¿Qué actividades me dan energía en lugar de agotarme?' },
+  { id: 'unrewarded', q: '¿Qué haría aunque nadie me lo recompensara?' },
+  { id: 'miss', q: '¿Qué hace mucho que no hago y echo de menos?' },
 ];
 
-export const FLOW_CATS = ['Creativity', 'Sports & Movement', 'Nature', 'Social', 'Learning', 'Spirituality', 'Adventure'];
+export const FLOW_CATS = ['Creatividad', 'Deporte y movimiento', 'Naturaleza', 'Social', 'Aprendizaje', 'Espiritualidad', 'Aventura'];
 
 export const SPIRIT_PROMPTS = [
-  { id: 'surrender', q: 'What do I need to surrender?' },
-  { id: 'control', q: 'What am I trying to control?' },
-  { id: 'peace', q: 'What brings me back to peace?' },
+  { id: 'surrender', q: '¿Qué necesito soltar y entregar?' },
+  { id: 'control', q: '¿Qué estoy intentando controlar?' },
+  { id: 'peace', q: '¿Qué me devuelve a la paz?' },
 ];
 
 export const CIRCLES = [
-  { id: 'family', label: 'Family' },
-  { id: 'friends', label: 'Friends' },
-  { id: 'community', label: 'Community' },
-  { id: 'romantic', label: 'Romantic' },
+  { id: 'family', label: 'Familia' },
+  { id: 'friends', label: 'Amistades' },
+  { id: 'community', label: 'Comunidad' },
+  { id: 'romantic', label: 'Pareja' },
 ];
 
 export const MOAI_PROMPTS = [
-  { id: 'safe', q: 'Who makes me feel safe and supported?' },
-  { id: 'reconnect', q: 'Who do I need to reconnect with?' },
-  { id: 'reciprocal', q: 'Which relationships feel reciprocal?' },
-  { id: 'intentional', q: 'Who do I want to spend more intentional time with?' },
+  { id: 'safe', q: '¿Quién me hace sentir a salvo y con apoyo?' },
+  { id: 'reconnect', q: '¿Con quién necesito reconectar?' },
+  { id: 'reciprocal', q: '¿Qué relaciones se sienten recíprocas?' },
+  { id: 'intentional', q: '¿Con quién quiero pasar más tiempo con intención?' },
 ];
 
 export const REFLECTION_QUESTIONS = [
-  { id: 'happy', q: 'What made me happy this month?' },
-  { id: 'difficult', q: 'What was difficult?' },
-  { id: 'learned', q: 'What did I learn about myself?' },
-  { id: 'proud', q: 'What am I proud of?' },
-  { id: 'disconnected', q: 'Where did I feel disconnected?' },
-  { id: 'more', q: 'What do I want more of?' },
-  { id: 'less', q: 'What do I want less of?' },
-  { id: 'letgo', q: 'What should I let go of?' },
-  { id: 'meaningful', q: 'What was my most meaningful moment?' },
+  { id: 'happy', q: '¿Qué me hizo feliz este mes?' },
+  { id: 'difficult', q: '¿Qué fue difícil?' },
+  { id: 'learned', q: '¿Qué aprendí sobre mí?' },
+  { id: 'proud', q: '¿Qué me enorgullece?' },
+  { id: 'disconnected', q: '¿Dónde sentí desconexión?' },
+  { id: 'more', q: '¿De qué quiero más?' },
+  { id: 'less', q: '¿De qué quiero menos?' },
+  { id: 'letgo', q: '¿Qué debería soltar?' },
+  { id: 'meaningful', q: '¿Cuál fue mi momento con más sentido?' },
 ];
 
 export const GROWTH_LISTS = [
-  { id: 'careerGoals', label: 'Current career goals', placeholder: 'A goal for this chapter of my career' },
-  { id: 'skills', label: 'Skills I’m developing', placeholder: 'A skill I am cultivating' },
-  { id: 'books', label: 'Books I’m reading', placeholder: 'Title — author' },
-  { id: 'courses', label: 'Courses', placeholder: 'A course I am taking or want to take' },
-  { id: 'projects', label: 'Projects', placeholder: 'A project that matters to me' },
-  { id: 'opportunities', label: 'Professional opportunities', placeholder: 'An opportunity to explore' },
+  { id: 'careerGoals', label: 'Metas profesionales actuales', placeholder: 'Una meta para esta etapa de mi carrera' },
+  { id: 'skills', label: 'Habilidades que estoy desarrollando', placeholder: 'Una habilidad que estoy cultivando' },
+  { id: 'books', label: 'Libros que estoy leyendo', placeholder: 'Título — autoría' },
+  { id: 'courses', label: 'Cursos', placeholder: 'Un curso que hago o quiero hacer' },
+  { id: 'projects', label: 'Proyectos', placeholder: 'Un proyecto que me importa' },
+  { id: 'opportunities', label: 'Oportunidades profesionales', placeholder: 'Una oportunidad por explorar' },
 ];
+
+// Old English defaults → Spanish, applied only to values that were never edited.
+export const LEGACY_TRANSLATIONS = {
+  'A season of reconnection': 'Una etapa de reconexión',
+  'A season of discovery': 'Una etapa de descubrimiento',
+  'A season of building': 'Una etapa de construcción',
+  'A season of rest': 'Una etapa de descanso',
+  'A season of transition': 'Una etapa de transición',
+  'A season of harvest': 'Una etapa de cosecha',
+  'Inner peace and balance.': 'Paz interior y equilibrio.',
+  'Inner peace and balance': 'Paz interior y equilibrio',
+  'I believe, but I have become a little disconnected.': 'Creo, pero me he desconectado un poco.',
+  'I have a direction, but I am still discovering it.': 'Tengo una dirección, pero todavía la estoy descubriendo.',
+  'I want to build an extraordinary life, but I don’t want to sacrifice my peace to achieve it.': 'Quiero construir una vida extraordinaria, pero no quiero sacrificar mi paz para lograrlo.',
+  Peace: 'Paz', Growth: 'Crecimiento', Faith: 'Fe', Love: 'Amor', Contribution: 'Contribución',
+  Reconnect: 'Reconectar', Discover: 'Descubrir', Build: 'Construir', Align: 'Alinear',
+  'Spirituality, health, peace, self-awareness.': 'Espiritualidad, salud, paz, autoconocimiento.',
+  'Ikigai, passions, strengths, new experiences.': 'Ikigai, pasiones, fortalezas, nuevas experiencias.',
+  'Relationships, financial security, meaningful projects.': 'Relaciones, seguridad financiera, proyectos con sentido.',
+  'Evaluate my life, simplify, refine my purpose.': 'Evaluar mi vida, simplificar, afinar mi propósito.',
+};

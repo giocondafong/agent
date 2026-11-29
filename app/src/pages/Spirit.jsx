@@ -5,9 +5,9 @@ import { dayKey, dayLabel, uid, useStore } from '../store.jsx';
 import { DeleteButton, Empty, Field, PageHeader, Section, Tabs } from '../components/ui.jsx';
 
 const TYPES = [
-  { id: 'prayer', label: 'Prayer' },
-  { id: 'meditation', label: 'Meditation' },
-  { id: 'reflection', label: 'Spiritual reflection' },
+  { id: 'prayer', label: 'Oración' },
+  { id: 'meditation', label: 'Meditación' },
+  { id: 'reflection', label: 'Reflexión espiritual' },
 ];
 
 export default function Spirit() {
@@ -19,20 +19,20 @@ export default function Spirit() {
 
   return (
     <div className="page spirit">
-      <PageHeader eyebrow="Spirituality & Inner Peace" title="A quiet room of my own" intro="A private space for whatever connects you to something larger than yourself — prayer, meditation, silence, nature, or simply wonder. Everything here stays in this browser." />
+      <PageHeader eyebrow="Espiritualidad y paz interior" title="Un rincón tranquilo y propio" intro="Un espacio privado para lo que te conecta con algo más grande que tú: la oración, la meditación, el silencio, la naturaleza o simplemente el asombro. Todo lo que escribas aquí se queda en este navegador." />
 
-      <Section kicker={dayLabel(today, { weekday: 'long', month: 'long', day: 'numeric' })} title="Three things I’m grateful for">
+      <Section kicker={dayLabel(today, { weekday: 'long', month: 'long', day: 'numeric' })} title="Tres cosas que agradezco">
         <ol className="gratitude">
           {[0, 1, 2].map(i => (
             <li key={i}>
-              <input className="serif-input line-input" value={grat[i] || ''} placeholder={['Something small…', 'Someone…', 'Something about myself…'][i]}
-                onChange={e => update(s => { const l = s.spirit.gratitude[today] || ['', '', '']; l[i] = e.target.value; s.spirit.gratitude[today] = l; })} aria-label={`Gratitude ${i + 1}`} />
+              <input className="serif-input line-input" value={grat[i] || ''} placeholder={['Algo pequeño…', 'Alguien…', 'Algo de mí…'][i]}
+                onChange={e => update(s => { const l = s.spirit.gratitude[today] || ['', '', '']; l[i] = e.target.value; s.spirit.gratitude[today] = l; })} aria-label={`Gratitud ${i + 1}`} />
             </li>
           ))}
         </ol>
         {past.length > 0 && (
           <details className="past">
-            <summary>Earlier gratitude · {past.length} {past.length === 1 ? 'day' : 'days'}</summary>
+            <summary>Gratitud de otros días · {past.length} {past.length === 1 ? 'día' : 'días'}</summary>
             <ul className="entries">
               {past.map(([d, l]) => (
                 <li key={d} className="entry">
@@ -47,7 +47,7 @@ export default function Spirit() {
 
       <Journal />
 
-      <Section kicker="Gentle prompts" title="Questions to sit with">
+      <Section kicker="Preguntas amables" title="Preguntas para quedarse con ellas">
         <div className="grid-3">
           {SPIRIT_PROMPTS.map(p => (
             <Field key={p.id} label={p.q} value={sp.prompts[p.id]} onChange={v => update(s => { s.spirit.prompts[p.id] = v; })} rows={4} serif />
@@ -75,17 +75,17 @@ function Journal() {
   };
 
   return (
-    <Section kicker="Journal" title="Prayer, meditation & reflection">
+    <Section kicker="Diario" title="Oración, meditación y reflexión">
       <div className="composer">
         <Tabs value={type} onChange={setType} options={TYPES} />
-        <textarea className="serif-input" rows={4} value={text} onChange={e => setText(e.target.value)} placeholder="Write what is in your heart…" aria-label="New journal entry" />
-        <div className="row-end"><button className="btn primary" disabled={!text.trim()} onClick={add}>Save entry</button></div>
+        <textarea className="serif-input" rows={4} value={text} onChange={e => setText(e.target.value)} placeholder="Escribe lo que hay en tu corazón…" aria-label="Nueva entrada del diario" />
+        <div className="row-end"><button className="btn primary" disabled={!text.trim()} onClick={add}>Guardar entrada</button></div>
       </div>
       {entries.length === 0 ? (
-        <Empty icon={Moon} title="Your journal is waiting">There is no right way to begin. A single sentence is enough.</Empty>
+        <Empty icon={Moon} title="Tu diario te espera">No hay una forma correcta de empezar. Basta con una frase.</Empty>
       ) : (
         <>
-          <Tabs value={filter} onChange={setFilter} options={[{ id: 'all', label: 'All' }, ...TYPES]} />
+          <Tabs value={filter} onChange={setFilter} options={[{ id: 'all', label: 'Todas' }, ...TYPES]} />
           <ul className="entries">
             {shown.map(e => (
               <li key={e.id} className="entry">
@@ -93,7 +93,7 @@ function Journal() {
                   <span className="entry-date">{dayLabel(e.date, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}</span>
                   <span className="pill">{TYPES.find(t => t.id === e.type)?.label}</span>
                   <span className="spacer" />
-                  <DeleteButton onClick={() => confirm('Delete this entry?') && update(s => { s.spirit.entries = s.spirit.entries.filter(x => x.id !== e.id); })} />
+                  <DeleteButton onClick={() => confirm('¿Eliminar esta entrada?') && update(s => { s.spirit.entries = s.spirit.entries.filter(x => x.id !== e.id); })} />
                 </div>
                 <Field value={e.text} onChange={v => update(s => { s.spirit.entries.find(x => x.id === e.id).text = v; })} serif rows={2} />
               </li>
@@ -116,12 +116,12 @@ function Quotes() {
     setText(''); setSource('');
   };
   return (
-    <Section kicker="Words that hold me" title="Quotes & scriptures">
+    <Section kicker="Palabras que me sostienen" title="Citas y textos sagrados">
       <form className="quote-form" onSubmit={add}>
-        <textarea className="serif-input" rows={2} value={text} onChange={e => setText(e.target.value)} placeholder="A verse, a line, a teaching…" aria-label="Quote" />
+        <textarea className="serif-input" rows={2} value={text} onChange={e => setText(e.target.value)} placeholder="Un versículo, una frase, una enseñanza…" aria-label="Cita" />
         <div className="add-row">
-          <input className="text-input" value={source} onChange={e => setSource(e.target.value)} placeholder="Source (optional)" aria-label="Source" />
-          <button className="btn ghost" type="submit" disabled={!text.trim()}>Save</button>
+          <input className="text-input" value={source} onChange={e => setSource(e.target.value)} placeholder="Fuente (opcional)" aria-label="Fuente" />
+          <button className="btn ghost" type="submit" disabled={!text.trim()}>Guardar</button>
         </div>
       </form>
       {state.spirit.quotes.length > 0 && (

@@ -12,29 +12,29 @@ export default function Reflection() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Monthly Reflection" title={monthLabel(month)} intro="Pause, look back with kindness, and choose what to carry forward.">
+      <PageHeader eyebrow="Monthly Reflection" title={monthLabel(month)} intro="Haz una pausa, mira atrás con amabilidad y elige qué llevar contigo.">
         <div className="row-gap">
-          <button className="text-btn" onClick={() => setMonth(shiftMonth(month, -1))}>← Previous month</button>
-          {month !== monthKey() && <button className="text-btn" onClick={() => setMonth(shiftMonth(month, 1))}>Next month →</button>}
+          <button className="text-btn" onClick={() => setMonth(shiftMonth(month, -1))}>← Mes anterior</button>
+          {month !== monthKey() && <button className="text-btn" onClick={() => setMonth(shiftMonth(month, 1))}>Mes siguiente →</button>}
         </div>
       </PageHeader>
 
       <Summary month={month} />
 
-      <Section kicker="The metric that matters" title="Am I building a life I genuinely enjoy living?">
-        <Scale value={r.enjoy} onChange={v => set(x => { x.enjoy = v; })} label="How much I am enjoying my life" />
+      <Section kicker="La métrica que importa" title="¿Estoy construyendo una vida que disfruto de verdad?">
+        <Scale value={r.enjoy} onChange={v => set(x => { x.enjoy = v; })} label="Cuánto estoy disfrutando mi vida" />
       </Section>
 
       <div className="grid-2">
-        <Section title="How was my inner peace?" className="compact-section">
-          <Scale value={r.peace} onChange={v => set(x => { x.peace = v; })} label="Inner peace" />
+        <Section title="¿Cómo estuvo mi paz interior? (1–10)" className="compact-section">
+          <Scale value={r.peace} onChange={v => set(x => { x.peace = v; })} label="Paz interior" />
         </Section>
-        <Section title="How connected did I feel spiritually?" className="compact-section">
-          <Scale value={r.spirit} onChange={v => set(x => { x.spirit = v; })} label="Spiritual connection" />
+        <Section title="¿Cuánta conexión espiritual sentí? (1–10)" className="compact-section">
+          <Scale value={r.spirit} onChange={v => set(x => { x.spirit = v; })} label="Conexión espiritual" />
         </Section>
       </div>
 
-      <Section kicker="Looking back" title="Questions for this month">
+      <Section kicker="Mirar atrás" title="Preguntas para este mes">
         <div className="grid-2">
           {REFLECTION_QUESTIONS.map(q => (
             <Field key={q.id} label={q.q} value={r.answers[q.id]} onChange={v => set(x => { x.answers[q.id] = v; })} rows={3} serif />
@@ -43,7 +43,7 @@ export default function Reflection() {
       </Section>
 
       {saved.length > 0 && (
-        <Section kicker="Archive" title="Earlier reflections">
+        <Section kicker="Archivo" title="Reflexiones anteriores">
           <div className="archive">
             {saved.map(k => <button key={k} className="chip-btn" onClick={() => { setMonth(k); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{monthLabel(k)}</button>)}
           </div>
@@ -65,7 +65,7 @@ function Summary({ month }) {
     const counts = {};
     checkins.forEach(c => { if (c.mood) counts[c.mood] = (counts[c.mood] || 0) + 1; });
     const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id, n]) => `${MOODS.find(m => m.id === id).label.toLowerCase()} (${n})`);
-    lines.push(`You checked in on ${checkins.length} ${checkins.length === 1 ? 'day' : 'days'}${top.length ? `; you most often felt ${top.join(' and ')}` : ''}.`);
+    lines.push(`Hiciste check-in ${checkins.length} ${checkins.length === 1 ? 'día' : 'días'}${top.length ? `; lo que más sentiste fue: ${top.join(' y ')}` : ''}.`);
   }
 
   const habitDays = Object.entries(state.habits.log).filter(([d, l]) => inMonth(d) && l.length);
@@ -73,17 +73,17 @@ function Summary({ month }) {
     const freq = {};
     habitDays.forEach(([, l]) => l.forEach(id => { freq[id] = (freq[id] || 0) + 1; }));
     const fav = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
-    lines.push(`You returned to your Ikigai practices on ${habitDays.length} ${habitDays.length === 1 ? 'day' : 'days'} — most often “${HABITS.find(h => h.id === fav[0]).title.toLowerCase()}”.`);
+    lines.push(`Volviste a tus prácticas ikigai ${habitDays.length} ${habitDays.length === 1 ? 'día' : 'días'}; la más frecuente fue «${HABITS.find(h => h.id === fav[0]).title.toLowerCase()}».`);
   }
 
   const gratDays = Object.entries(state.spirit.gratitude).filter(([d, l]) => inMonth(d) && l.some(Boolean)).length;
   const journal = state.spirit.entries.filter(e => inMonth(e.date)).length;
   if (gratDays || journal) {
-    lines.push([gratDays && `You practiced gratitude on ${gratDays} ${gratDays === 1 ? 'day' : 'days'}`, journal && `wrote ${journal} journal ${journal === 1 ? 'entry' : 'entries'}`].filter(Boolean).join(' and ') + '.');
+    lines.push([gratDays && `Practicaste la gratitud ${gratDays} ${gratDays === 1 ? 'día' : 'días'}`, journal && `escribiste ${journal} ${journal === 1 ? 'entrada' : 'entradas'} en tu diario`].filter(Boolean).join(' y ') + '.');
   }
 
   const moments = state.moai.people.flatMap(p => p.interactions.filter(i => inMonth(i.date)).map(() => p.name));
-  if (moments.length) lines.push(`You logged ${moments.length} meaningful ${moments.length === 1 ? 'moment' : 'moments'} with ${[...new Set(moments)].length} ${[...new Set(moments)].length === 1 ? 'person' : 'people'} in your moai.`);
+  if (moments.length) lines.push(`Registraste ${moments.length} ${moments.length === 1 ? 'momento significativo' : 'momentos significativos'} con ${[...new Set(moments)].length} ${[...new Set(moments)].length === 1 ? 'persona' : 'personas'} de tu moai.`);
 
   const months = evaluationMonths(state);
   if (months.includes(month)) {
@@ -94,25 +94,25 @@ function Summary({ month }) {
       const prev = state.wheel.evaluations[prevKey].scores;
       const d = ls - lifeScore(prev);
       const moved = DIMENSIONS.filter(x => typeof cur[x.id] === 'number' && typeof prev[x.id] === 'number' && cur[x.id] > prev[x.id]).map(x => x.name);
-      lines.push(`Your Life Score is ${ls.toFixed(1)} (${d >= 0 ? '+' : ''}${d.toFixed(1)} since ${monthLabel(prevKey, { month: 'long' })})${moved.length ? `, with growth in ${moved.slice(0, 3).join(', ')}` : ''}.`);
-    } else if (ls) lines.push(`Your Life Score this month is ${ls.toFixed(1)}.`);
+      lines.push(`Tu puntuación de vida es ${ls.toFixed(1)} (${d >= 0 ? '+' : ''}${d.toFixed(1)} desde ${monthLabel(prevKey, { month: 'long' }).toLowerCase()})${moved.length ? `, con crecimiento en ${moved.slice(0, 3).join(', ')}` : ''}.`);
+    } else if (ls) lines.push(`Tu puntuación de vida este mes es ${ls.toFixed(1)}.`);
   }
 
   const fin = state.finances.months[month];
-  if (fin?.income) lines.push(`You kept ${Math.round(((fin.income - fin.expenses) / fin.income) * 100)}% of your income for your future.`);
+  if (fin?.income) lines.push(`Reservaste el ${Math.round(((fin.income - fin.expenses) / fin.income) * 100)}% de tus ingresos para tu futuro.`);
 
   if (r) {
-    if (r.answers?.proud) lines.push(`You are proud of: “${r.answers.proud.trim()}”`);
-    if (r.answers?.meaningful) lines.push(`Your most meaningful moment: “${r.answers.meaningful.trim()}”`);
-    if (r.answers?.more) lines.push(`Next month you want more of: “${r.answers.more.trim()}”`);
-    const scores = [r.enjoy && `enjoying life ${r.enjoy}/10`, r.peace && `inner peace ${r.peace}/10`, r.spirit && `spiritual connection ${r.spirit}/10`].filter(Boolean);
-    if (scores.length) lines.push(`You rated ${scores.join(', ')}.`);
+    if (r.answers?.proud) lines.push(`Te enorgullece: «${r.answers.proud.trim()}»`);
+    if (r.answers?.meaningful) lines.push(`Tu momento con más sentido: «${r.answers.meaningful.trim()}»`);
+    if (r.answers?.more) lines.push(`El mes que viene quieres más de: «${r.answers.more.trim()}»`);
+    const scores = [r.enjoy && `disfrute de la vida ${r.enjoy}/10`, r.peace && `paz interior ${r.peace}/10`, r.spirit && `conexión espiritual ${r.spirit}/10`].filter(Boolean);
+    if (scores.length) lines.push(`Valoraste: ${scores.join(', ')}.`);
   }
 
   return (
-    <Section kicker="Auto-generated from what you saved" title="My month at a glance" className="summary-card">
+    <Section kicker="Generado a partir de lo que guardaste" title="Mi mes de un vistazo" className="summary-card">
       {lines.length ? <ul className="summary-lines">{lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
-        : <p className="muted">As you check in, journal, practice and reflect during {monthLabel(month, { month: 'long' })}, a summary of your month will gather here.</p>}
+        : <p className="muted">A medida que hagas check-in, escribas en tu diario, practiques y reflexiones durante {monthLabel(month, { month: 'long' }).toLowerCase()}, aquí se irá formando el resumen de tu mes.</p>}
     </Section>
   );
 }

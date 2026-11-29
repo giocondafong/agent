@@ -24,13 +24,13 @@ export default function Habits() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="My Ikigai Habits" title="Ten quiet practices" intro="Inspired by the ten rules of Ikigai. These are invitations, not obligations. Some days you’ll return to many, some days to one. Both are enough." />
+      <PageHeader eyebrow="Mis hábitos ikigai" title="Diez prácticas tranquilas" intro="Inspiradas en las diez reglas del ikigai. Son invitaciones, no obligaciones. Algunos días volverás a muchas y otros a una sola. Ambas cosas están bien." />
 
       <div className="day-nav">
-        <button className="icon-btn" onClick={() => shift(-1)} aria-label="Previous day"><ChevronLeft size={18} strokeWidth={1.4} /></button>
-        <span className="day-title">{day === today ? 'Today' : dayLabel(day, { weekday: 'long' })} <small>{dayLabel(day, { month: 'long', day: 'numeric' })}</small></span>
-        <button className="icon-btn" onClick={() => shift(1)} disabled={day >= today} aria-label="Next day"><ChevronRight size={18} strokeWidth={1.4} /></button>
-        {day !== today && <button className="text-btn" onClick={() => setDay(today)}>Back to today</button>}
+        <button className="icon-btn" onClick={() => shift(-1)} aria-label="Día anterior"><ChevronLeft size={18} strokeWidth={1.4} /></button>
+        <span className="day-title">{day === today ? 'Hoy' : dayLabel(day, { weekday: 'long' })} <small>{dayLabel(day, { day: 'numeric', month: 'long' })}</small></span>
+        <button className="icon-btn" onClick={() => shift(1)} disabled={day >= today} aria-label="Día siguiente"><ChevronRight size={18} strokeWidth={1.4} /></button>
+        {day !== today && <button className="text-btn" onClick={() => setDay(today)}>Volver a hoy</button>}
       </div>
 
       <ol className="habits">
@@ -39,7 +39,7 @@ export default function Habits() {
           const note = state.habits.notes[h.id] || '';
           return (
             <li key={h.id} className={on ? 'on' : ''}>
-              <button className={`check big ${on ? 'on' : ''}`} onClick={() => toggle(day, h.id)} aria-pressed={on} aria-label={`${h.title}${on ? ' — practiced' : ''}`}>
+              <button className={`check big ${on ? 'on' : ''}`} onClick={() => toggle(day, h.id)} aria-pressed={on} aria-label={`${h.title}${on ? ' (hecho)' : ''}`}>
                 {on && <Check size={14} strokeWidth={2} />}
               </button>
               <div className="habit-body">
@@ -47,10 +47,10 @@ export default function Habits() {
                 <h3>{h.title}</h3>
                 <p>{h.practice}</p>
                 {openNote === h.id ? (
-                  <textarea className="serif-input habit-note" autoFocus rows={2} value={note} placeholder="How does this practice look in my life?"
-                    onChange={e => update(s => { s.habits.notes[h.id] = e.target.value; })} onBlur={() => setOpenNote(null)} aria-label={`Personal note for ${h.title}`} />
+                  <textarea className="serif-input habit-note" autoFocus rows={2} value={note} placeholder="¿Cómo se ve esta práctica en mi vida?"
+                    onChange={e => update(s => { s.habits.notes[h.id] = e.target.value; })} onBlur={() => setOpenNote(null)} aria-label={`Nota personal sobre ${h.title}`} />
                 ) : (
-                  <button className="note-btn" onClick={() => setOpenNote(h.id)}>{note ? <em>{note}</em> : '+ Add a personal note'}</button>
+                  <button className="note-btn" onClick={() => setOpenNote(h.id)}>{note ? <em>{note}</em> : '+ Añadir una nota personal'}</button>
                 )}
               </div>
             </li>
@@ -58,8 +58,8 @@ export default function Habits() {
         })}
       </ol>
 
-      <Section kicker={`Week of ${dayLabel(week[0], { month: 'long', day: 'numeric' })}`} title="This week, gently">
-        <p className="muted">{weekCount ? `You returned to ${touched} of the ten practices this week.` : 'Nothing marked this week yet — and that is perfectly fine.'}</p>
+      <Section kicker={`Semana del ${dayLabel(week[0], { day: 'numeric', month: 'long' })}`} title="Esta semana, con calma">
+        <p className="muted">{weekCount ? `Esta semana volviste a ${touched} de las diez prácticas.` : 'Todavía no hay nada marcado esta semana, y está perfectamente bien.'}</p>
         <div className="table-wrap">
           <table className="week-grid">
             <thead><tr><th />{week.map(d => <th key={d} className={d === today ? 'today' : ''}>{dayLabel(d, { weekday: 'narrow' })}<small>{parseDay(d).getDate()}</small></th>)}</tr></thead>
@@ -72,7 +72,7 @@ export default function Habits() {
                     const future = d > today;
                     return (
                       <td key={d}>
-                        <button className={`dot ${on ? 'on' : ''}`} disabled={future} onClick={() => toggle(d, h.id)} aria-label={`${h.title} on ${dayLabel(d)}${on ? ' — practiced' : ''}`} />
+                        <button className={`dot ${on ? 'on' : ''}`} disabled={future} onClick={() => toggle(d, h.id)} aria-label={`${h.title}, ${dayLabel(d)}${on ? ' (hecho)' : ''}`} />
                       </td>
                     );
                   })}

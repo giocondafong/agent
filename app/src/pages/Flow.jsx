@@ -14,9 +14,9 @@ export default function Flow() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="My Flow & Joy" title="Where time disappears" intro="Flow is the state of being fully absorbed in what you are doing. Noticing where it happens is one of the clearest paths toward your Ikigai." />
+      <PageHeader eyebrow="Mi flow y alegría" title="Donde el tiempo desaparece" intro="El flow es ese estado en el que te absorbe por completo lo que haces. Darte cuenta de cuándo ocurre es uno de los caminos más claros hacia tu ikigai." />
 
-      <Section kicker="Five questions" title="Listening to my aliveness">
+      <Section kicker="Cinco preguntas" title="Escuchar lo que me da vida">
         <div className="grid-2">
           {FLOW_QUESTIONS.map(q => (
             <Field key={q.id} label={q.q} value={f.answers[q.id]} onChange={v => update(s => { s.flow.answers[q.id] = v; })} rows={3} serif />
@@ -24,25 +24,25 @@ export default function Flow() {
         </div>
       </Section>
 
-      <Section kicker="My flow activities" title="Activities that bring me into flow">
-        <AddRow placeholder="An activity that absorbs me…" onAdd={text => update(s => { s.flow.activities.push({ id: uid(), text, cat, last: '' }); })}>
-          <select className="mini-select" value={cat} onChange={e => setCat(e.target.value)} aria-label="Category">
+      <Section kicker="Mis actividades de flow" title="Actividades que me llevan al flow">
+        <AddRow placeholder="Una actividad que me absorbe…" onAdd={text => update(s => { s.flow.activities.push({ id: uid(), text, cat, last: '' }); })}>
+          <select className="mini-select" value={cat} onChange={e => setCat(e.target.value)} aria-label="Categoría">
             {FLOW_CATS.map(c => <option key={c}>{c}</option>)}
           </select>
         </AddRow>
-        <Tabs value={filter} onChange={setFilter} options={[{ id: 'all', label: `All · ${f.activities.length}` }, ...FLOW_CATS.filter(c => f.activities.some(a => a.cat === c)).map(c => ({ id: c, label: c }))]} />
+        <Tabs value={filter} onChange={setFilter} options={[{ id: 'all', label: `Todas · ${f.activities.length}` }, ...FLOW_CATS.filter(c => f.activities.some(a => a.cat === c)).map(c => ({ id: c, label: c }))]} />
         {f.activities.length === 0 ? (
-          <Empty icon={Sparkles} title="No activities yet">Think of the last time you forgot to check the clock. What were you doing?</Empty>
+          <Empty icon={Sparkles} title="Todavía no hay actividades">Piensa en la última vez que te olvidaste de mirar el reloj. ¿Qué estabas haciendo?</Empty>
         ) : (
           <ul className="activity-list">
             {shown.map(a => (
               <li key={a.id}>
                 <span className="pill">{a.cat}</span>
-                <input className="inline-input" value={a.text} onChange={e => update(s => { s.flow.activities.find(x => x.id === a.id).text = e.target.value; })} aria-label="Edit activity" />
+                <input className="inline-input" value={a.text} onChange={e => update(s => { s.flow.activities.find(x => x.id === a.id).text = e.target.value; })} aria-label="Editar actividad" />
                 <span className="last-done">
-                  {a.last ? <>{daysSince(a.last) === 0 ? 'today' : `${daysSince(a.last)} days ago`}</> : <span className="muted">not logged</span>}
+                  {a.last ? <>{daysSince(a.last) === 0 ? 'hoy' : `hace ${daysSince(a.last)} ${daysSince(a.last) === 1 ? 'día' : 'días'}`}</> : <span className="muted">sin registrar</span>}
                 </span>
-                <button className="text-btn" onClick={() => update(s => { s.flow.activities.find(x => x.id === a.id).last = dayKey(); })} title={a.last ? `Last: ${dayLabel(a.last)}` : ''}>I did this today</button>
+                <button className="text-btn" onClick={() => update(s => { s.flow.activities.find(x => x.id === a.id).last = dayKey(); })} title={a.last ? `Última vez: ${dayLabel(a.last)}` : ''}>Lo hice hoy</button>
                 <DeleteButton onClick={() => update(s => { s.flow.activities = s.flow.activities.filter(x => x.id !== a.id); })} />
               </li>
             ))}
@@ -51,11 +51,11 @@ export default function Flow() {
       </Section>
 
       <div className="grid-2">
-        <Section kicker="Small delights" title="My Joy List">
-          <CheckList items={f.joy} onChange={v => update(s => { s.flow.joy = v; })} placeholder="Something small that makes me happy…" empty="Morning light, a good book, a long call with a friend…" checkable={false} />
+        <Section kicker="Pequeños placeres" title="Mi lista de alegrías">
+          <CheckList items={f.joy} onChange={v => update(s => { s.flow.joy = v; })} placeholder="Algo pequeño que me hace feliz…" empty="La luz de la mañana, un buen libro, una llamada larga con una amistad…" checkable={false} />
         </Section>
-        <Section kicker="Experiences" title="Things I want to experience in 2027">
-          <CheckList items={f.experiences} onChange={v => update(s => { s.flow.experiences = v; })} placeholder="Something I want to live this year…" empty="A place, a feeling, a first time…" />
+        <Section kicker="Experiencias" title="Lo que quiero vivir en 2027">
+          <CheckList items={f.experiences} onChange={v => update(s => { s.flow.experiences = v; })} placeholder="Algo que quiero vivir este año…" empty="Un lugar, una sensación, una primera vez…" />
         </Section>
       </div>
     </div>

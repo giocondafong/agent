@@ -9,14 +9,14 @@ export default function Growth() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Career & Personal Growth" title="Growing with intention" intro="Learning and work can be deeply meaningful — and they are one part of a much larger life." />
+      <PageHeader eyebrow="Carrera y crecimiento personal" title="Crecer con intención" intro="El aprendizaje y el trabajo pueden tener mucho sentido, y son una parte de una vida mucho más grande." />
 
       <aside className="reminder">
-        <p>Career is part of my life, <em>not my entire identity.</em></p>
+        <p>Mi carrera es parte de mi vida, <em>no toda mi identidad.</em></p>
       </aside>
 
-      <Section kicker={monthLabel(m)} title="This month I want to learn">
-        <CheckList items={g.learning[m] || []} onChange={v => update(s => { s.growth.learning[m] = v; })} placeholder="A learning goal for this month…" empty="One thing you’d love to understand better by the end of the month." />
+      <Section kicker={monthLabel(m)} title="Este mes quiero aprender">
+        <CheckList items={g.learning[m] || []} onChange={v => update(s => { s.growth.learning[m] = v; })} placeholder="Una meta de aprendizaje para este mes…" empty="Algo que te encantaría entender mejor a final de mes." />
       </Section>
 
       <div className="grid-2">

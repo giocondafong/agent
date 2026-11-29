@@ -35,7 +35,7 @@ export function RadarChart({ scores, compare, onChange, selected, onSelect, size
       viewBox={`0 0 ${size} ${size}`}
       className={`radar ${drag !== null ? 'dragging' : ''}`}
       role="img"
-      aria-label="Wheel of Life radar chart"
+      aria-label="Gráfico de radar de la rueda de la vida"
       onPointerMove={e => { if (drag !== null && onChange) onChange(DIMENSIONS[drag].id, pointerToScore(e, drag)); }}
       onPointerUp={() => setDrag(null)}
       onPointerLeave={() => setDrag(null)}
@@ -89,7 +89,7 @@ export function LifeWheel({ scores, selected, onSelect, size = 360 }) {
     return `M${x0},${y0} A${r1},${r1} 0 0 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 0 0 ${x3},${y3}Z`;
   };
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="life-wheel" role="img" aria-label="Circular Wheel of Life">
+    <svg viewBox={`0 0 ${size} ${size}`} className="life-wheel" role="img" aria-label="Rueda de la vida circular">
       {DIMENSIONS.map((d, i) => {
         const a0 = -Math.PI / 2 + (i / n) * TAU + 0.012, a1 = -Math.PI / 2 + ((i + 1) / n) * TAU - 0.012;
         const v = scores?.[d.id];
@@ -99,7 +99,7 @@ export function LifeWheel({ scores, selected, onSelect, size = 360 }) {
         const [tx, ty] = polar(cx, cy, R * 0.8, mid);
         return (
           <g key={d.id} className={`wheel-slice ${selected === d.id ? 'selected' : ''}`} onClick={() => onSelect?.(d.id)}>
-            <title>{`${d.name}: ${rated ? v + '/10' : 'not yet evaluated'}`}</title>
+            <title>{`${d.name}: ${rated ? v + '/10' : 'sin evaluar todavía'}`}</title>
             <path d={slice(inner, R, a0, a1)} className="wheel-bg" />
             {rated && <path d={slice(inner, rf, a0, a1)} className="wheel-fill" style={{ opacity: 0.35 + (v / 10) * 0.65 }} />}
             {[2.5, 5, 7.5].map(t => {
@@ -126,7 +126,7 @@ export function LineChart({ labels, series, height = 220, max = 10, min = 0 }) {
   const y = v => T + (1 - (v - min) / (max - min)) * (H - T - B);
   const ticks = max === 10 ? [0, 5, 10] : [min, (min + max) / 2, max];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="line-chart" role="img" aria-label="Evolution over time">
+    <svg viewBox={`0 0 ${W} ${H}`} className="line-chart" role="img" aria-label="Evolución en el tiempo">
       {ticks.map(t => (
         <g key={t}>
           <line x1={L} x2={W - Rp} y1={y(t)} y2={y(t)} className="grid" />
@@ -160,7 +160,7 @@ export function PairBars({ labels, a, b, aLabel, bLabel, format = v => v, height
   const bw = Math.min(26, band / 3);
   const h = v => ((H - T - B) * v) / max;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="bar-chart" role="img" aria-label={`${aLabel} and ${bLabel} by month`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="bar-chart" role="img" aria-label={`${aLabel} y ${bLabel} por mes`}>
       <line x1="10" x2={W - 10} y1={H - B} y2={H - B} className="grid" />
       {labels.map((lb, i) => {
         const cx = 10 + band * i + band / 2;

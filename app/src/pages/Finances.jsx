@@ -27,64 +27,64 @@ export default function Finances() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Finances & Freedom" title="Money as a source of peace" intro="Not about having more, but about feeling secure, free and aligned. Simple numbers, looked at calmly.">
+      <PageHeader eyebrow="Finanzas y libertad" title="El dinero como fuente de paz" intro="No se trata de tener más, sino de sentir seguridad, libertad y coherencia. Números sencillos, mirados con calma.">
         <label className="currency">
-          Currency symbol
+          Símbolo de moneda
           <input className="text-input" value={cur} maxLength={4} onChange={e => update(s => { s.finances.currency = e.target.value; })} />
         </label>
       </PageHeader>
 
-      <Section kicker="Monthly overview" title={monthLabel(month)}
+      <Section kicker="Resumen del mes" title={monthLabel(month)}
         actions={
           <div className="row-gap">
-            <button className="text-btn" onClick={() => setMonth(shiftMonth(month, -1))}>← Previous</button>
-            {month !== monthKey() && <button className="text-btn" onClick={() => setMonth(shiftMonth(month, 1))}>Next →</button>}
+            <button className="text-btn" onClick={() => setMonth(shiftMonth(month, -1))}>← Anterior</button>
+            {month !== monthKey() && <button className="text-btn" onClick={() => setMonth(shiftMonth(month, 1))}>Siguiente →</button>}
           </div>
         }>
         <div className="money-grid">
-          <label className="money-field"><span className="kicker">Income</span><NumberInput prefix={cur} value={m.income} onChange={v => setMonthVal('income', v)} aria-label="Monthly income" /></label>
-          <label className="money-field"><span className="kicker">Expenses</span><NumberInput prefix={cur} value={m.expenses} onChange={v => setMonthVal('expenses', v)} aria-label="Monthly expenses" /></label>
+          <label className="money-field"><span className="kicker">Ingresos</span><NumberInput prefix={cur} value={m.income} onChange={v => setMonthVal('income', v)} aria-label="Ingresos del mes" /></label>
+          <label className="money-field"><span className="kicker">Gastos</span><NumberInput prefix={cur} value={m.expenses} onChange={v => setMonthVal('expenses', v)} aria-label="Gastos del mes" /></label>
           <div className="money-field">
-            <span className="kicker">Left for my future</span>
+            <span className="kicker">Para mi futuro</span>
             <span className={`money-big ${net < 0 ? 'neg' : ''}`}>{fmt(net)}</span>
-            {m.income > 0 && <span className="muted small">{Math.round(rate * 100)}% of income</span>}
+            {m.income > 0 && <span className="muted small">{Math.round(rate * 100)}% de los ingresos</span>}
           </div>
         </div>
         {hasHistory ? (
           <>
-            <div className="legend"><span><i className="sw forest" /> Income</span><span><i className="sw clay" /> Expenses</span></div>
-            <PairBars labels={last6.map(k => monthLabel(k, { month: 'short' }))} a={last6.map(k => fin.months[k]?.income || 0)} b={last6.map(k => fin.months[k]?.expenses || 0)} aLabel="Income" bLabel="Expenses" format={fmt} />
+            <div className="legend"><span><i className="sw forest" /> Ingresos</span><span><i className="sw clay" /> Gastos</span></div>
+            <PairBars labels={last6.map(k => monthLabel(k, { month: 'short' }))} a={last6.map(k => fin.months[k]?.income || 0)} b={last6.map(k => fin.months[k]?.expenses || 0)} aLabel="Ingresos" bLabel="Gastos" format={fmt} />
           </>
-        ) : <p className="empty-line">Add this month’s income and expenses to see the last six months here.</p>}
+        ) : <p className="empty-line">Añade los ingresos y gastos de este mes para ver aquí los últimos seis meses.</p>}
       </Section>
 
       <div className="grid-2">
-        <Section kicker="Foundation" title="Savings & investments">
+        <Section kicker="Base" title="Ahorros e inversiones">
           <div className="money-grid two">
-            <label className="money-field"><span className="kicker">Total savings</span><NumberInput prefix={cur} value={fin.savings} onChange={v => update(s => { s.finances.savings = v; })} /></label>
-            <label className="money-field"><span className="kicker">Investments</span><NumberInput prefix={cur} value={fin.investments} onChange={v => update(s => { s.finances.investments = v; })} /></label>
+            <label className="money-field"><span className="kicker">Ahorros totales</span><NumberInput prefix={cur} value={fin.savings} onChange={v => update(s => { s.finances.savings = v; })} /></label>
+            <label className="money-field"><span className="kicker">Inversiones</span><NumberInput prefix={cur} value={fin.investments} onChange={v => update(s => { s.finances.investments = v; })} /></label>
           </div>
-          <p className="muted small">Total set aside: <strong>{fmt((fin.savings || 0) + (fin.investments || 0) + (fin.emergency.current || 0))}</strong> (savings, investments and emergency fund)</p>
+          <p className="muted small">Total reservado: <strong>{fmt((fin.savings || 0) + (fin.investments || 0) + (fin.emergency.current || 0))}</strong> (ahorros, inversiones y fondo de emergencia)</p>
         </Section>
 
-        <Section kicker="Security" title="Emergency fund">
+        <Section kicker="Seguridad" title="Fondo de emergencia">
           <div className="emergency">
             <Ring value={emergencyP} size={112}>
               <span className="ring-num">{fin.emergency.target ? Math.round(emergencyP * 100) + '%' : '—'}</span>
             </Ring>
             <div className="money-grid two">
-              <label className="money-field"><span className="kicker">Current</span><NumberInput prefix={cur} value={fin.emergency.current} onChange={v => update(s => { s.finances.emergency.current = v; })} /></label>
-              <label className="money-field"><span className="kicker">Target</span><NumberInput prefix={cur} value={fin.emergency.target} onChange={v => update(s => { s.finances.emergency.target = v; })} /></label>
+              <label className="money-field"><span className="kicker">Actual</span><NumberInput prefix={cur} value={fin.emergency.current} onChange={v => update(s => { s.finances.emergency.current = v; })} /></label>
+              <label className="money-field"><span className="kicker">Objetivo</span><NumberInput prefix={cur} value={fin.emergency.target} onChange={v => update(s => { s.finances.emergency.target = v; })} /></label>
             </div>
           </div>
-          {avgExpenses > 0 && <p className="muted small"><ShieldCheck size={13} /> Covers about <strong>{monthsCovered.toFixed(1)} months</strong> of your average expenses.</p>}
+          {avgExpenses > 0 && <p className="muted small"><ShieldCheck size={13} /> Cubre unos <strong>{monthsCovered.toFixed(1)} meses</strong> de tus gastos medios.</p>}
         </Section>
       </div>
 
-      <Section kicker="Financial freedom" title="Goals that buy me peace">
-        <AddRow placeholder="A financial goal (e.g. Six months of calm)" onAdd={name => update(s => { s.finances.goals.push({ id: uid(), name, target: 0, current: 0, why: '' }); })} />
+      <Section kicker="Libertad financiera" title="Metas que me dan paz">
+        <AddRow placeholder="Una meta financiera (p. ej., seis meses de calma)" onAdd={name => update(s => { s.finances.goals.push({ id: uid(), name, target: 0, current: 0, why: '' }); })} />
         {fin.goals.length === 0 ? (
-          <Empty icon={ShieldCheck} title="No goals yet">What would make you feel more free? A cushion, a sabbatical, a home, time for a project you love…</Empty>
+          <Empty icon={ShieldCheck} title="Todavía no hay metas">¿Qué te haría sentir más libertad? Un colchón, un año sabático, un hogar, tiempo para un proyecto que amas…</Empty>
         ) : (
           <ul className="fin-goals">
             {fin.goals.map(g => {
@@ -93,16 +93,16 @@ export default function Finances() {
               return (
                 <li key={g.id}>
                   <div className="fin-goal-head">
-                    <input className="inline-input strong" value={g.name} onChange={e => set(x => { x.name = e.target.value; })} aria-label="Goal name" />
+                    <input className="inline-input strong" value={g.name} onChange={e => set(x => { x.name = e.target.value; })} aria-label="Nombre de la meta" />
                     <span className="muted">{g.target ? Math.round(p * 100) + '%' : ''}</span>
                     <DeleteButton onClick={() => update(s => { s.finances.goals = s.finances.goals.filter(x => x.id !== g.id); })} />
                   </div>
                   <Progress value={p} tone="forest" />
                   <div className="fin-goal-nums">
-                    <NumberInput prefix={cur} value={g.current} onChange={v => set(x => { x.current = v; })} aria-label="Saved so far" />
-                    <span className="muted">of</span>
-                    <NumberInput prefix={cur} value={g.target} onChange={v => set(x => { x.target = v; })} aria-label="Target" />
-                    <input className="inline-input why" value={g.why} placeholder="Why this matters to me…" onChange={e => set(x => { x.why = e.target.value; })} aria-label="Why it matters" />
+                    <NumberInput prefix={cur} value={g.current} onChange={v => set(x => { x.current = v; })} aria-label="Ahorrado hasta ahora" />
+                    <span className="muted">de</span>
+                    <NumberInput prefix={cur} value={g.target} onChange={v => set(x => { x.target = v; })} aria-label="Objetivo" />
+                    <input className="inline-input why" value={g.why} placeholder="Por qué me importa…" onChange={e => set(x => { x.why = e.target.value; })} aria-label="Por qué importa" />
                   </div>
                 </li>
               );

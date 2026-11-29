@@ -15,9 +15,9 @@ export default function Moai() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Relationships & Moai" title="My circle of support" intro="In Okinawa, a moai is a small group of people who support each other for life. Who belongs to yours, and how can you nurture it?" />
+      <PageHeader eyebrow="Relaciones y moai" title="Mi círculo de apoyo" intro="En Okinawa, un moai es un pequeño grupo de personas que se apoyan durante toda la vida. ¿Quién forma parte del tuyo y cómo puedes cuidarlo?" />
 
-      <Section kicker="Reflect" title="Looking at my relationships">
+      <Section kicker="Reflexionar" title="Mirar mis relaciones">
         <div className="grid-2">
           {MOAI_PROMPTS.map(p => (
             <Field key={p.id} label={p.q} value={state.moai.prompts[p.id]} onChange={v => update(s => { s.moai.prompts[p.id] = v; })} rows={3} serif />
@@ -25,23 +25,23 @@ export default function Moai() {
         </div>
       </Section>
 
-      <Section kicker="People I want to nurture" title="My moai">
+      <Section kicker="Personas que quiero cuidar" title="Mi moai">
         <div className="circle-summary">
           {CIRCLES.map(c => <span key={c.id}><strong>{people.filter(p => p.circle === c.id).length}</strong> {c.label}</span>)}
         </div>
-        <AddRow placeholder="Name of someone who matters to me" label="Add person" onAdd={name => update(s => { s.moai.people.push({ id: uid(), name, circle, note: '', interactions: [] }); })}>
-          <select className="mini-select" value={circle} onChange={e => setCircle(e.target.value)} aria-label="Circle">
+        <AddRow placeholder="Nombre de alguien que me importa" label="Añadir persona" onAdd={name => update(s => { s.moai.people.push({ id: uid(), name, circle, note: '', interactions: [] }); })}>
+          <select className="mini-select" value={circle} onChange={e => setCircle(e.target.value)} aria-label="Círculo">
             {CIRCLES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>
         </AddRow>
         {people.length === 0 ? (
-          <Empty icon={Users} title="Your moai starts with one name">Add someone you want to stay close to. The people you haven’t connected with in a while will appear first.</Empty>
+          <Empty icon={Users} title="Tu moai empieza con un nombre">Añade a alguien con quien quieras seguir en contacto. Las personas con las que hace más tiempo que no conectas aparecerán primero.</Empty>
         ) : (
           <>
-            <Tabs value={filter} onChange={setFilter} options={[{ id: 'all', label: 'Everyone' }, ...CIRCLES]} />
+            <Tabs value={filter} onChange={setFilter} options={[{ id: 'all', label: 'Todas' }, ...CIRCLES]} />
             <div className="people">
               {sorted.map(p => <Person key={p.id} person={p} />)}
-              {sorted.length === 0 && <p className="empty-line">No one in this circle yet.</p>}
+              {sorted.length === 0 && <p className="empty-line">Todavía no hay nadie en este círculo.</p>}
             </div>
           </>
         )}
@@ -63,28 +63,28 @@ function Person({ person: p }) {
       <div className="person-head">
         <span className="avatar" aria-hidden="true">{p.name.trim().charAt(0).toUpperCase()}</span>
         <div className="person-id">
-          <input className="inline-input person-name" value={p.name} onChange={e => set(x => { x.name = e.target.value; })} aria-label="Name" />
-          <select className="mini-select bare" value={p.circle} onChange={e => set(x => { x.circle = e.target.value; })} aria-label="Circle">
+          <input className="inline-input person-name" value={p.name} onChange={e => set(x => { x.name = e.target.value; })} aria-label="Nombre" />
+          <select className="mini-select bare" value={p.circle} onChange={e => set(x => { x.circle = e.target.value; })} aria-label="Círculo">
             {CIRCLES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>
         </div>
-        <span className="last-done">{days === null ? 'No moments logged' : days === 0 ? 'Connected today' : `Last connected ${days} ${days === 1 ? 'day' : 'days'} ago`}</span>
-        <DeleteButton onClick={() => confirm(`Remove ${p.name} from your list?`) && update(s => { s.moai.people = s.moai.people.filter(x => x.id !== p.id); })} />
+        <span className="last-done">{days === null ? 'Sin momentos registrados' : days === 0 ? 'Conectamos hoy' : `Última conexión hace ${days} ${days === 1 ? 'día' : 'días'}`}</span>
+        <DeleteButton onClick={() => confirm(`¿Quitar a ${p.name} de tu lista?`) && update(s => { s.moai.people = s.moai.people.filter(x => x.id !== p.id); })} />
       </div>
-      <Field value={p.note} onChange={v => set(x => { x.note = v; })} placeholder="What this relationship means to me, and how I want to nurture it…" rows={1} />
-      <AddRow placeholder="Log a meaningful moment (a call, a walk, a kind word…)" label="Log" onAdd={text => set(x => { x.interactions.push({ id: uid(), date: dayKey(), text }); })} />
+      <Field value={p.note} onChange={v => set(x => { x.note = v; })} placeholder="Lo que esta relación significa para mí y cómo quiero cuidarla…" rows={1} />
+      <AddRow placeholder="Registra un momento significativo (una llamada, un paseo, una palabra amable…)" label="Registrar" onAdd={text => set(x => { x.interactions.push({ id: uid(), date: dayKey(), text }); })} />
       {logs.length > 0 && (
         <>
           <ul className="log">
             {(open ? logs : logs.slice(0, 2)).map(i => (
               <li key={i.id}>
-                <input type="date" className="date-input" value={i.date} max={dayKey()} onChange={e => e.target.value && set(x => { x.interactions.find(y => y.id === i.id).date = e.target.value; })} aria-label="Date" />
-                <input className="inline-input" value={i.text} onChange={e => set(x => { x.interactions.find(y => y.id === i.id).text = e.target.value; })} aria-label="Moment" />
+                <input type="date" className="date-input" value={i.date} max={dayKey()} onChange={e => e.target.value && set(x => { x.interactions.find(y => y.id === i.id).date = e.target.value; })} aria-label="Fecha" />
+                <input className="inline-input" value={i.text} onChange={e => set(x => { x.interactions.find(y => y.id === i.id).text = e.target.value; })} aria-label="Momento" />
                 <DeleteButton onClick={() => set(x => { x.interactions = x.interactions.filter(y => y.id !== i.id); })} />
               </li>
             ))}
           </ul>
-          {logs.length > 2 && <button className="text-btn" onClick={() => setOpen(!open)}>{open ? 'Show less' : `Show all ${logs.length} moments`}</button>}
+          {logs.length > 2 && <button className="text-btn" onClick={() => setOpen(!open)}>{open ? 'Ver menos' : `Ver los ${logs.length} momentos`}</button>}
         </>
       )}
     </article>

@@ -5,13 +5,13 @@ import { uid, useStore } from '../store.jsx';
 import { AddRow, DeleteButton, Empty, Field, PageHeader, Section } from '../components/ui.jsx';
 
 const REGIONS = [
-  { id: 'passion', label: 'Passion', cats: ['love', 'good'] },
-  { id: 'mission', label: 'Mission', cats: ['love', 'need'] },
-  { id: 'vocation', label: 'Vocation', cats: ['need', 'paid'] },
-  { id: 'profession', label: 'Profession', cats: ['good', 'paid'] },
+  { id: 'passion', label: 'Pasión', cats: ['love', 'good'] },
+  { id: 'mission', label: 'Misión', cats: ['love', 'need'] },
+  { id: 'vocation', label: 'Vocación', cats: ['need', 'paid'] },
+  { id: 'profession', label: 'Profesión', cats: ['good', 'paid'] },
 ];
 const catOf = id => IKIGAI_CATS.find(c => c.id === id);
-const list = arr => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
+const list = arr => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1];
 const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 export default function Ikigai() {
@@ -38,7 +38,7 @@ export default function Ikigai() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="My Ikigai" title="A reason for being" intro="Four circles, gently overlapping. Add ideas to each, and mark the ideas that belong to more than one circle — the overlaps are where your Ikigai begins to reveal itself." />
+      <PageHeader eyebrow="Mi ikigai" title="Una razón de ser" intro="Cuatro círculos que se cruzan con suavidad. Añade ideas a cada uno y marca las que pertenecen a más de un círculo: en los cruces es donde tu ikigai empieza a revelarse." />
 
       <div className="ikigai-top">
         <Venn items={items} focus={focus} setFocus={setFocus} />
@@ -48,13 +48,13 @@ export default function Ikigai() {
             return (
               <button key={r.id} className={`region ${focus === r.id ? 'on' : ''}`} onClick={() => setFocus(focus === r.id ? null : r.id)}>
                 <span className="kicker">{r.label} · {catOf(r.cats[0]).short} + {catOf(r.cats[1]).short}</span>
-                <span className="region-items">{its.length ? its.map(i => i.text).join(' · ') : <em className="muted">Nothing here yet</em>}</span>
+                <span className="region-items">{its.length ? its.map(i => i.text).join(' · ') : <em className="muted">Todavía no hay nada aquí</em>}</span>
               </button>
             );
           })}
           <button className={`region center ${focus === 'center' ? 'on' : ''}`} onClick={() => setFocus(focus === 'center' ? null : 'center')}>
-            <span className="kicker">Near the center · three or more circles</span>
-            <span className="region-items">{center.length ? center.map(i => i.text).join(' · ') : <em className="muted">Ideas that touch three or four circles will gather here</em>}</span>
+            <span className="kicker">Cerca del centro · tres o más círculos</span>
+            <span className="region-items">{center.length ? center.map(i => i.text).join(' · ') : <em className="muted">Aquí se reunirán las ideas que toquen tres o cuatro círculos</em>}</span>
           </button>
         </div>
       </div>
@@ -86,9 +86,9 @@ export default function Ikigai() {
 
       <Synthesis items={items} />
 
-      <Section kicker="The deepest question" title="What would remain?" className="meaning">
-        <p className="quote-q">“If all my titles, money, achievements and professional status disappeared tomorrow, what would still make my life meaningful?”</p>
-        <Field value={state.ikigai.meaning} onChange={v => update(s => { s.ikigai.meaning = v; })} serif rows={4} placeholder="Take your time with this one…" />
+      <Section kicker="La pregunta más profunda" title="¿Qué quedaría?" className="meaning">
+        <p className="quote-q">«Si mañana desaparecieran todos mis títulos, mi dinero, mis logros y mi estatus profesional, ¿qué seguiría dando sentido a mi vida?»</p>
+        <Field value={state.ikigai.meaning} onChange={v => update(s => { s.ikigai.meaning = v; })} serif rows={4} placeholder="Tómate tu tiempo con esta…" />
       </Section>
     </div>
   );
@@ -103,16 +103,16 @@ function IkigaiColumn({ cat, items, dim, over, onAdd, onToggle, onEdit, onDelete
         {cat.prompts.map(p => <button key={p} className={prompt === p ? 'on' : ''} onClick={() => setPrompt(p)}>{p}</button>)}
       </div>
       <AddRow placeholder={`${prompt}…`} onAdd={t => onAdd(cat.id, t, prompt)} />
-      {items.length === 0 && <p className="empty-line">Begin with one honest answer.</p>}
+      {items.length === 0 && <p className="empty-line">Empieza con una respuesta honesta.</p>}
       <ul className="ik-items">
         {items.map(i => (
           <li key={i.id} draggable onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', i.id); onDragStart(i.id); }} onDragEnd={onDragEnd}>
             <GripVertical size={14} className="grip" aria-hidden="true" />
             <div className="ik-item-body">
-              <input className="inline-input" value={i.text} onChange={e => onEdit(i.id, e.target.value)} aria-label="Edit idea" />
-              <div className="ik-tags" aria-label="Circles this idea belongs to">
+              <input className="inline-input" value={i.text} onChange={e => onEdit(i.id, e.target.value)} aria-label="Editar idea" />
+              <div className="ik-tags" aria-label="Círculos a los que pertenece esta idea">
                 {IKIGAI_CATS.map(c => (
-                  <button key={c.id} className={i.cats.includes(c.id) ? 'on' : ''} style={{ '--c': c.color }} onClick={() => onToggle(i.id, c.id)} title={`${i.cats.includes(c.id) ? 'Remove from' : 'Also add to'} “${c.label}”`}>
+                  <button key={c.id} className={i.cats.includes(c.id) ? 'on' : ''} style={{ '--c': c.color }} onClick={() => onToggle(i.id, c.id)} title={`${i.cats.includes(c.id) ? 'Quitar de' : 'Añadir también a'} «${c.label}»`}>
                     {c.short}
                   </button>
                 ))}
@@ -134,9 +134,9 @@ function Venn({ items, focus, setFocus }) {
   const count = id => items.filter(i => i.cats.includes(id)).length;
   const label = { love: [200, 64], good: [62, 200], need: [338, 200], paid: [200, 340] };
   const regionPos = { passion: [150, 150], mission: [250, 150], profession: [150, 250], vocation: [250, 250] };
-  const regionName = { passion: 'Passion', mission: 'Mission', profession: 'Profession', vocation: 'Vocation' };
+  const regionName = { passion: 'Pasión', mission: 'Misión', profession: 'Profesión', vocation: 'Vocación' };
   return (
-    <svg viewBox="0 0 400 400" className="venn" role="img" aria-label="Ikigai Venn diagram">
+    <svg viewBox="0 0 400 400" className="venn" role="img" aria-label="Diagrama de Venn del ikigai">
       {IKIGAI_CATS.map(c => (
         <circle key={c.id} cx={C[c.id][0]} cy={C[c.id][1]} r={r}
           className={`venn-c ${focus === c.id ? 'on' : ''} ${focus && focus !== c.id && IKIGAI_CATS.some(x => x.id === focus) ? 'off' : ''}`}
@@ -162,8 +162,8 @@ function Venn({ items, focus, setFocus }) {
 function Synthesis({ items }) {
   if (!items.length) {
     return (
-      <Section kicker="My Ikigai synthesis" title="An evolving hypothesis">
-        <Empty icon={Flower2} title="Your synthesis will appear here">Add a few ideas to each circle. As they begin to overlap, a first hypothesis of your Ikigai will take shape.</Empty>
+      <Section kicker="La síntesis de mi ikigai" title="Una hipótesis en evolución">
+        <Empty icon={Flower2} title="Tu síntesis aparecerá aquí">Añade algunas ideas a cada círculo. Cuando empiecen a cruzarse, tomará forma una primera hipótesis de tu ikigai.</Empty>
       </Section>
     );
   }
@@ -180,28 +180,28 @@ function Synthesis({ items }) {
   const thinnest = [...IKIGAI_CATS].sort((a, b) => by(a.id).length - by(b.id).length)[0];
 
   const parts = [];
-  if (good.length && need.length) parts.push(`using ${list(good)} to respond to ${list(need)}`);
-  else if (good.length) parts.push(`using ${list(good)}`);
-  else if (need.length) parts.push(`contributing to ${list(need)}`);
-  if (love.length) parts.push(`through what makes you feel alive — ${list(love)}`);
-  if (paid.length) parts.push(`in a way that can also sustain you, perhaps through ${list(paid)}`);
+  if (good.length && need.length) parts.push(`usar ${list(good)} para responder a ${list(need)}`);
+  else if (good.length) parts.push(`usar ${list(good)}`);
+  else if (need.length) parts.push(`contribuir a ${list(need)}`);
+  if (love.length) parts.push(`a través de lo que te hace sentir con vida: ${list(love)}`);
+  if (paid.length) parts.push(`de una forma que también te sostenga, quizá a través de ${list(paid)}`);
 
   return (
-    <Section kicker="My Ikigai synthesis" title="An evolving hypothesis" className="synthesis">
-      <p className="hypothesis-tag">Hypothesis · not a final answer</p>
+    <Section kicker="La síntesis de mi ikigai" title="Una hipótesis en evolución" className="synthesis">
+      <p className="hypothesis-tag">Hipótesis · no es una respuesta final</p>
       <p className="synthesis-text">
-        Right now, your Ikigai may be found in {parts.length ? parts.join(', ') : 'the ideas you are gathering'}.
+        Ahora mismo, tu ikigai podría estar en {parts.length ? parts.join(', ') : 'las ideas que estás reuniendo'}.
       </p>
       {central.length > 0 && (
-        <p className="synthesis-sub">The ideas closest to your center are <strong>{list(central.map(i => i.text))}</strong> — they appear in more than one circle. Pay attention to them.</p>
+        <p className="synthesis-sub">Las ideas más cercanas a tu centro son <strong>{list(central.map(i => i.text))}</strong>: aparecen en más de un círculo. Préstales atención.</p>
       )}
       {central.length === 0 && (
-        <p className="synthesis-sub">None of your ideas belong to more than one circle yet. Try tapping the small circle tags on an idea to mark where else it fits.</p>
+        <p className="synthesis-sub">Ninguna de tus ideas pertenece todavía a más de un círculo. Toca las pequeñas etiquetas de una idea para marcar dónde más encaja.</p>
       )}
       {by(thinnest.id).length < 3 && (
-        <p className="synthesis-sub muted">“{thinnest.label}” has the fewest ideas. Exploring it a little more may bring clarity.</p>
+        <p className="synthesis-sub muted">«{thinnest.label}» es el círculo con menos ideas. Explorarlo un poco más puede darte claridad.</p>
       )}
-      <p className="muted small">Ikigai is discovered through living, not decided once. Return to this as you change.</p>
+      <p className="muted small">El ikigai se descubre viviendo, no se decide una sola vez. Vuelve aquí a medida que cambies.</p>
     </Section>
   );
 }

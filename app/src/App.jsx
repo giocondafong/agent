@@ -18,18 +18,18 @@ import Reflection from './pages/Reflection.jsx';
 import Journey from './pages/Journey.jsx';
 
 const ROUTES = [
-  { id: 'home', label: 'Today', icon: Home, el: Dashboard },
-  { id: 'wheel', label: 'Wheel of Life', icon: Circle, el: Wheel },
+  { id: 'home', label: 'Hoy', icon: Home, el: Dashboard },
+  { id: 'wheel', label: 'Rueda de la vida', icon: Circle, el: Wheel },
   { id: 'ikigai', label: 'Ikigai', icon: Flower2, el: Ikigai },
-  { id: 'vision', label: 'Life Vision', icon: Compass, el: Vision },
-  { id: 'habits', label: 'Ikigai Habits', icon: Leaf, el: Habits },
-  { id: 'flow', label: 'Flow & Joy', icon: Sparkles, el: Flow },
-  { id: 'spirit', label: 'Inner Peace', icon: Moon, el: Spirit },
+  { id: 'vision', label: 'Visión de vida', icon: Compass, el: Vision },
+  { id: 'habits', label: 'Hábitos ikigai', icon: Leaf, el: Habits },
+  { id: 'flow', label: 'Flow y alegría', icon: Sparkles, el: Flow },
+  { id: 'spirit', label: 'Paz interior', icon: Moon, el: Spirit },
   { id: 'moai', label: 'Moai', icon: Users, el: Moai },
-  { id: 'finances', label: 'Finances', icon: Wallet, el: Finances },
-  { id: 'growth', label: 'Career & Growth', icon: BookOpen, el: Growth },
-  { id: 'reflection', label: 'Monthly Reflection', icon: NotebookPen, el: Reflection },
-  { id: 'journey', label: '2027 Journey', icon: Map, el: Journey },
+  { id: 'finances', label: 'Finanzas', icon: Wallet, el: Finances },
+  { id: 'growth', label: 'Carrera y crecimiento', icon: BookOpen, el: Growth },
+  { id: 'reflection', label: 'Reflexión mensual', icon: NotebookPen, el: Reflection },
+  { id: 'journey', label: 'Viaje 2027', icon: Map, el: Journey },
 ];
 
 const routeFromHash = () => {
@@ -69,14 +69,14 @@ export default function App() {
     if (!file) return;
     try {
       const data = normalize(JSON.parse(await file.text()));
-      if (confirm('Replace everything in this browser with the contents of this backup?')) replace(data);
+      if (confirm('¿Reemplazar todo lo que hay en este navegador por el contenido de esta copia?')) replace(data);
     } catch {
-      alert('This file could not be read. Please choose a backup exported from My Ikigai — Life OS.');
+      alert('No se pudo leer el archivo. Elige una copia exportada desde Mi Ikigai.');
     }
   };
 
   const reset = () => {
-    if (confirm('Start over? Every entry in this browser will be cleared and the initial Wheel of Life restored. Consider exporting a backup first.')) {
+    if (confirm('¿Empezar de cero? Se borrará todo lo que hay en este navegador y se restaurará la rueda de la vida inicial. Te recomiendo exportar una copia antes.')) {
       replace(seed());
       go('home');
     }
@@ -87,20 +87,20 @@ export default function App() {
   return (
     <div className="shell">
       <header className="mobile-bar">
-        <button className="brand-mini" onClick={() => go('home')}>My Ikigai</button>
-        <button className="icon-btn" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={20} strokeWidth={1.4} /></button>
+        <button className="brand-mini" onClick={() => go('home')}>Mi Ikigai</button>
+        <button className="icon-btn" onClick={() => setOpen(true)} aria-label="Abrir menú"><Menu size={20} strokeWidth={1.4} /></button>
       </header>
 
-      <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Main navigation">
+      <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Navegación principal">
         <div className="sidebar-top">
           <button className="brand" onClick={() => go('home')}>
             <span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>
             <span>
-              <span className="brand-name">My Ikigai</span>
+              <span className="brand-name">Mi Ikigai</span>
               <span className="brand-sub">Life OS · 2027</span>
             </span>
           </button>
-          <button className="icon-btn close-nav" onClick={() => setOpen(false)} aria-label="Close menu"><X size={20} strokeWidth={1.4} /></button>
+          <button className="icon-btn close-nav" onClick={() => setOpen(false)} aria-label="Cerrar menú"><X size={20} strokeWidth={1.4} /></button>
         </div>
         <nav>
           {ROUTES.map(({ id, label, icon: Icon }) => (
@@ -111,10 +111,10 @@ export default function App() {
           ))}
         </nav>
         <div className="sidebar-foot">
-          <p className="save-state">{saved ? <><Check size={12} /> Saved in this browser</> : 'Saving…'}</p>
-          <button onClick={exportData}><Download size={14} strokeWidth={1.4} /> Export data (JSON)</button>
-          <button onClick={() => fileRef.current.click()}><Upload size={14} strokeWidth={1.4} /> Import backup</button>
-          <button onClick={reset} className="muted-danger"><RotateCcw size={14} strokeWidth={1.4} /> Reset app</button>
+          <p className="save-state">{saved ? <><Check size={12} /> Guardado en este navegador</> : 'Guardando…'}</p>
+          <button onClick={exportData}><Download size={14} strokeWidth={1.4} /> Exportar datos (JSON)</button>
+          <button onClick={() => fileRef.current.click()}><Upload size={14} strokeWidth={1.4} /> Importar copia</button>
+          <button onClick={reset} className="muted-danger"><RotateCcw size={14} strokeWidth={1.4} /> Reiniciar app</button>
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={importData} />
         </div>
       </aside>
@@ -123,7 +123,7 @@ export default function App() {
       <main className="main" ref={mainRef} key={route}>
         <Current go={go} />
         <footer className="foot">
-          <p>Am I building a life I genuinely enjoy living?</p>
+          <p>¿Estoy construyendo una vida que disfruto de verdad?</p>
         </footer>
       </main>
     </div>

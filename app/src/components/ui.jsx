@@ -46,7 +46,7 @@ export function Field({ label, value, onChange, placeholder, rows = 2, serif = f
         rows={rows}
         className={serif ? 'serif-input' : ''}
         value={value || ''}
-        placeholder={placeholder || 'Write freely…'}
+        placeholder={placeholder || 'Escribe con libertad…'}
         onChange={e => onChange(e.target.value)}
       />
       {hint && <span className="field-hint">{hint}</span>}
@@ -77,7 +77,7 @@ export function NumberInput({ value, onChange, prefix, ...rest }) {
 }
 
 /** Add form: an input plus a button; Enter submits. */
-export function AddRow({ placeholder, onAdd, children, label = 'Add' }) {
+export function AddRow({ placeholder, onAdd, children, label = 'Añadir' }) {
   const [text, setText] = useState('');
   const submit = e => {
     e.preventDefault();
@@ -105,12 +105,12 @@ export function CheckList({ items, onChange, placeholder, empty, checkable = tru
         {items.map(i => (
           <li key={i.id} className={i.done ? 'done' : ''}>
             {checkable && (
-              <button className={`check ${i.done ? 'on' : ''}`} onClick={() => set(i.id, { done: !i.done })} aria-label={i.done ? 'Mark as not done' : 'Mark as done'}>
+              <button className={`check ${i.done ? 'on' : ''}`} onClick={() => set(i.id, { done: !i.done })} aria-label={i.done ? 'Marcar como pendiente' : 'Marcar como hecho'}>
                 {i.done && <Check size={12} strokeWidth={2} />}
               </button>
             )}
-            <input className="inline-input" value={i.text} onChange={e => set(i.id, { text: e.target.value })} aria-label="Edit item" />
-            <button className="icon-btn subtle" onClick={() => onChange(items.filter(x => x.id !== i.id))} aria-label="Remove">
+            <input className="inline-input" value={i.text} onChange={e => set(i.id, { text: e.target.value })} aria-label="Editar" />
+            <button className="icon-btn subtle" onClick={() => onChange(items.filter(x => x.id !== i.id))} aria-label="Quitar">
               <X size={14} strokeWidth={1.6} />
             </button>
           </li>
@@ -148,7 +148,7 @@ export function Progress({ value, tone = 'sage' }) {
   return <div className={`progress ${tone}`}><span style={{ width: pct + '%' }} /></div>;
 }
 
-export function DeleteButton({ onClick, label = 'Delete' }) {
+export function DeleteButton({ onClick, label = 'Eliminar' }) {
   return (
     <button className="icon-btn subtle" onClick={onClick} aria-label={label} title={label}>
       <Trash2 size={14} strokeWidth={1.5} />
@@ -169,4 +169,4 @@ export function Tabs({ value, onChange, options }) {
 }
 
 export const fmtMoney = (n, cur = '$') =>
-  `${cur}${(Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+  `${cur}${(Number(n) || 0).toLocaleString('es-ES', { maximumFractionDigits: 0 })}`;

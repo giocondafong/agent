@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { DEFAULT_MANIFESTO, DIMENSIONS } from './data.js';
+import { DEFAULT_MANIFESTO, DIMENSIONS, EN_MANIFESTO, LEGACY_TRANSLATIONS } from './data.js';
 
 const KEY = 'ikigai-life-os-v1';
 
@@ -9,8 +9,11 @@ const pad = n => String(n).padStart(2, '0');
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const monthKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 export const parseDay = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d || 1); };
-export const monthLabel = (k, opts = { month: 'long', year: 'numeric' }) => parseDay(k).toLocaleDateString('en-US', opts);
-export const dayLabel = (k, opts = { weekday: 'short', month: 'short', day: 'numeric' }) => parseDay(k).toLocaleDateString('en-US', opts);
+export const LOCALE = 'es-ES';
+export const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+export const fmtDate = (d, opts) => cap(d.toLocaleDateString(LOCALE, opts).replace(/\.$/, ''));
+export const monthLabel = (k, opts = { month: 'long', year: 'numeric' }) => fmtDate(parseDay(k), opts);
+export const dayLabel = (k, opts = { weekday: 'short', month: 'short', day: 'numeric' }) => fmtDate(parseDay(k), opts);
 export const shiftMonth = (k, n) => { const d = parseDay(k); d.setMonth(d.getMonth() + n); return monthKey(d); };
 export const weekDays = (anchor = new Date()) => {
   const d = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
@@ -24,21 +27,21 @@ export function seed() {
   const m = monthKey();
   const scores = { health: 6.5, growth: 9, family: null, romance: 5.5, friends: 7.5, finances: 6.5, career: 9, joy: 7.5, spirit: 6, purpose: 8 };
   const dims = Object.fromEntries(DIMENSIONS.map(d => [d.id, { note: '', ideal: '', goal: '' }]));
-  dims.spirit.note = 'I believe, but I have become a little disconnected.';
-  dims.purpose.note = 'I have a direction, but I am still discovering it.';
+  dims.spirit.note = 'Creo, pero me he desconectado un poco.';
+  dims.purpose.note = 'Tengo una dirección, pero todavía la estoy descubriendo.';
   return {
     version: 1,
     profile: {
-      season: 'A season of reconnection',
-      needMost: 'Inner peace and balance.',
-      focus: { [m]: 'Inner peace and balance' },
+      season: 'Una etapa de reconexión',
+      needMost: 'Paz interior y equilibrio.',
+      focus: { [m]: 'Paz interior y equilibrio' },
     },
     checkins: [],
     wheel: { dims, evaluations: { [m]: { scores, savedAt: new Date().toISOString() } } },
     ikigai: { items: [], meaning: '' },
     vision: {
-      fields: { vision: 'I want to build an extraordinary life, but I don’t want to sacrifice my peace to achieve it.' },
-      values: ['Peace', 'Growth', 'Faith', 'Love', 'Contribution'],
+      fields: { vision: 'Quiero construir una vida extraordinaria, pero no quiero sacrificar mi paz para lograrlo.' },
+      values: ['Paz', 'Crecimiento', 'Fe', 'Amor', 'Contribución'],
       manifesto: DEFAULT_MANIFESTO,
     },
     habits: { notes: {}, log: {} },
@@ -49,10 +52,10 @@ export function seed() {
     growth: { careerGoals: [], skills: [], books: [], courses: [], projects: [], opportunities: [], learning: {} },
     reflections: {},
     journey: [
-      { id: 'q1', name: 'Reconnect', theme: 'Spirituality, health, peace, self-awareness.', goals: [] },
-      { id: 'q2', name: 'Discover', theme: 'Ikigai, passions, strengths, new experiences.', goals: [] },
-      { id: 'q3', name: 'Build', theme: 'Relationships, financial security, meaningful projects.', goals: [] },
-      { id: 'q4', name: 'Align', theme: 'Evaluate my life, simplify, refine my purpose.', goals: [] },
+      { id: 'q1', name: 'Reconectar', theme: 'Espiritualidad, salud, paz, autoconocimiento.', goals: [] },
+      { id: 'q2', name: 'Descubrir', theme: 'Ikigai, pasiones, fortalezas, nuevas experiencias.', goals: [] },
+      { id: 'q3', name: 'Construir', theme: 'Relaciones, seguridad financiera, proyectos con sentido.', goals: [] },
+      { id: 'q4', name: 'Alinear', theme: 'Evaluar mi vida, simplificar, afinar mi propósito.', goals: [] },
     ],
   };
 }
@@ -71,12 +74,32 @@ function merge(base, data) {
 
 export function normalize(data) {
   if (!data || typeof data !== 'object' || data.version !== 1) throw new Error('Not a Life OS backup');
+  data = translateLegacy(data);
   const base = seed();
   // Collections keyed by user data must not be re-seeded.
   base.wheel.evaluations = {};
   base.profile.focus = {};
   base.vision.fields = {};
   return merge(base, data);
+}
+
+// Saved data from the English version: translate default texts that were never edited.
+function translateLegacy(data) {
+  const t = v => (typeof v === 'string' && LEGACY_TRANSLATIONS[v]) || v;
+  const d = structuredClone(data);
+  if (d.profile) {
+    d.profile.season = t(d.profile.season);
+    d.profile.needMost = t(d.profile.needMost);
+    if (d.profile.focus) for (const k of Object.keys(d.profile.focus)) d.profile.focus[k] = t(d.profile.focus[k]);
+  }
+  if (d.wheel?.dims) for (const k of Object.keys(d.wheel.dims)) d.wheel.dims[k].note = t(d.wheel.dims[k].note);
+  if (d.vision) {
+    if (d.vision.manifesto === EN_MANIFESTO) d.vision.manifesto = DEFAULT_MANIFESTO;
+    if (d.vision.fields?.vision) d.vision.fields.vision = t(d.vision.fields.vision);
+    if (Array.isArray(d.vision.values)) d.vision.values = d.vision.values.map(t);
+  }
+  if (Array.isArray(d.journey)) d.journey.forEach(q => { q.name = t(q.name); q.theme = t(q.theme); });
+  return d;
 }
 
 function load() {
